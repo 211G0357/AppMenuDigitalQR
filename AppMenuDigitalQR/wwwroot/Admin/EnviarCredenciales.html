@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel – MenuApp</title>
+
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #f7f7f7;
+        background-image: url("/Images/Background.png");
+        background-size: cover;
+    }
+
+  .header {
+    width: 100%;
+    background: linear-gradient(90deg, #F7971E 0%, #FFD200 100%);
+    color: white;
+    padding: 20px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-sizing: border-box;
+    position: relative;
+  }
+
+  .header-left {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .logo-header {
+  position: absolute;
+  top: 50%;
+  left: -35px;      
+  transform: translateY(-50%);  
+  height: 200px;        
+  margin: 0;
+}
+
+  .header small {
+    font-size: 12px;
+    margin-top:30px;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+  }
+  .btn-request {
+    background: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 20px;
+    cursor: pointer;
+  }
+
+  .icons {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+
+  .icon {
+    width: 25px;
+    cursor: pointer;
+  }
+
+  .notif-badge {
+    background: red;
+    color: white;
+    border-radius: 50%;
+    padding: 2px 6px;
+    font-size: 12px;
+    position: absolute;
+    top: -5px;
+    left: 10px;
+  }
+
+  /* MAIN */
+  .main {
+    padding: 30px;
+  }
+
+  .back-btn img {
+    width: 30px;
+    cursor: pointer;
+  }
+
+  /* TABS */
+  .tabs {
+    margin: 20px 0;
+  }
+
+  .tab-btn {
+    background: white;
+    border: 1px solid #cfcfcf;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-right: 10px;
+  }
+
+  .select {
+    border: 1px solid black !important;
+  }
+
+  .form-card {
+    width: 95%;
+    max-width: 1700px;
+    height: 600px;
+    background: #fff;
+    margin: 10px auto;
+    padding: 60px;
+    border: 1px solid #dcdcdc;
+    border-radius: 15px;
+    position: relative;
+}
+
+
+  .form-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 30px;
+  }
+
+  .form-icon {
+    width: 30px;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px 40px;
+    margin-top: 20px;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .form-group label {
+    font-size: 14px;
+    margin-bottom: 5px;
+  }
+
+  .form-group input {
+    padding: 12px;
+    border-radius: 7px;
+    border: 1px solid #e6e6e6;
+    background: #f7f3f3;
+    outline: none;
+  }
+
+  .form-actions {
+    margin-top: 25px;
+  }
+
+  .btn-submit {
+    background: #000;
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+    width: 400px;
+  }
+
+  .logo {
+    position: absolute;
+    top: 30px;
+    right: 40px;
+    font-size: 60px;
+    font-weight: bold;
+    color: #ffefc2;
+    line-height: 55px;
+    text-align: right;
+  }
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <img class="logo-header" src="/Images/MenuApp-LogoWhite.png"  onclick="location='Index.html'">
+    <small>Panel de Administración</small>
+  </div>
+
+  <div class="header-right">
+    <button onclick="location.href='Index.html'" class="btn-request">Ver Restaurantes</button>
+    <button onclick="location.href='request.html'" class="btn-request">Solicitudes de registro</button>
+
+    <div class="icons">
+      <span id="notifBadge" class="notif-badge">0</span>
+      <img src="/Images/Notification.png" class="icon">
+      <img src="/Images/User.png" class="icon">
+      <span>Admin</span>
+    </div>
+
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main">
+
+  <div class="back-btn">
+    <a href="Index.html"><img src="/Images/returnicon.png"></a>
+  </div>
+
+
+  <!-- FORM CARD -->
+  <div class="form-card">
+
+    <div class="form-header">
+      <img src="/Images/Clock.png" class="form-icon">
+      <h2>Enviar Credenciales de Inicio de sesión</h2>
+    </div>
+
+    <div class="form-grid">
+
+      <div class="form-group">
+        <label>Nombre del restaurante</label>
+        <input type="text" id="nombreRestaurante" placeholder="Restaurante de Julio" readonly>
+      </div>
+
+      <div class="form-group">
+        <label>Número de teléfono</label>
+        <input type="text" id="telefono" placeholder="8776541425" readonly>
+      </div>
+
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="email" placeholder="Restaurantedjulio@gmail.com" readonly>
+      </div>
+
+      <div class="form-group">
+        <label>Usuario</label>
+        <input type="text" id="nombreUsuario" required>
+      </div>
+
+      <div class="form-group">
+        <label>Contraseña</label>
+        <input type="password" id="contraseña" required>
+      </div>
+
+      <div class="form-group">
+        <label>Confirmar contraseña</label>
+        <input type="password" id="confirmarContraseña" required>
+      </div>
+
+      <div class="form-group">
+        <label>Dirección (opcional)</label>
+        <input type="text" id="direccion" placeholder="Calle Principal 123">
+      </div>
+
+    </div>
+
+    <div class="form-actions">
+      <button class="btn-submit" onclick="enviarCredenciales()">Enviar Credenciales</button>
+    </div>
+
+    <span class="logo">Menu<br>App</span>
+
+  </div>
+
+</div>
+
+<script>
+// Cargar datos de la solicitud desde sessionStorage
+window.addEventListener('DOMContentLoaded', function() {
+  const solicitudData = sessionStorage.getItem('solicitudData');
+  
+  if (solicitudData) {
+    const data = JSON.parse(solicitudData);
+    document.getElementById('nombreRestaurante').value = data.nombreRestaurante || '';
+    document.getElementById('telefono').value = data.telefono || '';
+    document.getElementById('email').value = data.email || '';
+    
+    // Guardar idSolicitud para usarlo después
+    document.getElementById('nombreUsuario').setAttribute('data-id-solicitud', data.idSolicitud);
+  } else {
+    alert('No hay datos de solicitud. Redirigiendo...');
+    location.href = 'request.html';
+  }
+});
+
+async function enviarCredenciales() {
+  const nombreUsuario = document.getElementById('nombreUsuario').value.trim();
+  const contraseña = document.getElementById('contraseña').value;
+  const confirmarContraseña = document.getElementById('confirmarContraseña').value;
+  const direccion = document.getElementById('direccion').value.trim();
+  const idSolicitud = document.getElementById('nombreUsuario').getAttribute('data-id-solicitud');
+
+  if (!nombreUsuario || !contraseña || !confirmarContraseña) {
+    alert('Por favor, completa todos los campos requeridos');
+    return;
+  }
+
+  if (contraseña !== confirmarContraseña) {
+    alert('Las contraseñas no coinciden');
+    return;
+  }
+
+  if (contraseña.length < 6) {
+    alert('La contraseña debe tener al menos 6 caracteres');
+    return;
+  }
+
+  try {
+    const response = await fetch('/api/Solicitudes/AprobarSolicitud', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        idSolicitud: parseInt(idSolicitud),
+        nombreUsuario: nombreUsuario,
+        contraseña: contraseña,
+        direccion: direccion || null
+      })
+    });
+
+    const data = await response.json();
+
+    if (response.ok) {
+      alert('✓ Solicitud aprobada y credenciales enviadas por correo');
+      sessionStorage.removeItem('solicitudData');
+      location.href = 'request.html';
+    } else {
+      alert('✗ Error: ' + (data.mensaje || 'No se pudo aprobar la solicitud'));
+    }
+  } catch (error) {
+    console.error('Error:', error);
+    alert('Error de conexión. Por favor, intenta nuevamente.');
+  }
+}
+</script>
+
+</body>
+</html>

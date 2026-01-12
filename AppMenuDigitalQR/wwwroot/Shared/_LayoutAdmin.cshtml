@@ -1,0 +1,510 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel – MenuApp</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f7f7f7;
+            background-image: url("/Background.png");
+        }
+
+        .header {
+            width: 100%;
+            background: linear-gradient(90deg, #F7971E 0%, #FFD200 100%);
+            color: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        .header-left {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo-header {
+            position: absolute;
+            top: 50%;
+            left: -35px;
+            transform: translateY(-50%);
+            height: 200px;
+            margin: 0;
+        }
+
+        .header small {
+            font-size: 12px;
+            margin-top: 30px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .btn-request {
+            background: white;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .icons {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: white;
+            font-size: 14px;
+            position: relative;
+        }
+
+        .icon {
+            width: 22px;
+            cursor: pointer;
+        }
+
+        /* -------- CONTADOR NOTIFICACIONES -------- */
+        .notif-badge {
+            position: absolute;
+            top: -8px;
+            right: 86px;
+            background: red;
+            color: white;
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 50%;
+            font-weight: bold;
+            display: none;
+        }
+
+        .search-box {
+            width: 60%;
+            margin: 25px auto;
+            display: block;
+            padding: 12px 18px;
+            border-radius: 20px;
+            border: 1px solid #ddd;
+            font-size: 15px;
+            outline: none;
+            background: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+        }
+
+        .cards-container {
+            display: flex;
+            gap: 25px;
+            padding: 20px 50px;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            width: 270px;
+            height: 350px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+            overflow: hidden;
+        }
+
+            .card img {
+                width: 100%;
+                height: 150px;
+                object-fit: cover;
+            }
+
+        .card-body {
+            padding: 15px;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .card-desc {
+            font-size: 13px;
+            color: #7a7a7a;
+            margin-bottom: 12px;
+        }
+
+        .card-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 90px;
+        }
+
+            .card-buttons img {
+                width: auto;
+                height: 20px;
+                cursor: pointer;
+            }
+
+        .main {
+            min-height: 835px;
+            background: white;
+            padding-top: 40px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+        }
+
+
+        /* -------- MODAL -------- */
+        .modal-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+        }
+
+        .modal-box {
+            background: #0f0f0f;
+            padding: 25px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 450px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 0 10px black;
+        }
+
+        .modal-buttons {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .btn-modal-accept {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 6px;
+            background: #00c13b;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .btn-modal-cancel {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 6px;
+            background: #d00000;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+
+        /* -------- NOTIFICACIONES -------- */
+        .notifications-container {
+            position: fixed;
+            top: 90px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            z-index: 1000;
+        }
+
+        .notification {
+            width: 320px;
+            padding: 18px 20px;
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(15px);
+            border-radius: 22px;
+            color: #000;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255,255,255,0.4);
+            opacity: 0;
+            transform: translateY(-25px);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+            .notification.show {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 12px;
+            background: rgba(255,255,255,0.4);
+            border: 1px solid rgba(0,0,0,0.3);
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 12px;
+            backdrop-filter: blur(7px);
+        }
+
+        .inner-bubble {
+            background: rgba(255,255,255,0.3);
+            padding: 15px 20px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .icon-div {
+            width: 40px;
+            height: 40px;
+            background: rgba(255,255,255,0.7);
+            border-radius: 12px;
+        }
+
+        .text {
+            flex: 1;
+        }
+
+        .title {
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .subtitle {
+            color: #555;
+            font-size: 14px;
+            margin-top: 2px;
+        }
+
+        .time {
+            font-size: 14px;
+        }
+
+
+        /* ---------- MENÚ DE USUARIO (CERRAR SESIÓN) ---------- */
+        .user-menu {
+            position: absolute;
+            top: 10px;
+            left: 0px;
+            color: white;
+            width: 180px;
+            padding: 15px 18px;
+            border-radius: 12px;
+            display: none;
+            z-index: 2000;
+        }
+
+        .user-menu-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .user-menu-close {
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .user-menu-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            font-size: 15px;
+            padding: 8px 0;
+        }
+
+            .user-menu-item img {
+                width: 22px;
+            }
+
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <div class="header-left">
+            <img class="logo-header" src="/MenuApp-LogoWhite.png">
+            <small>Panel de Administración</small>
+        </div>
+
+        <div class="header-right">
+            <button onclick="location.href='request.html'" class="btn-request">Solicitudes de registro</button>
+
+            <div class="icons">
+                <span id="notifBadge" class="notif-badge">0</span>
+
+                <img src="/Notification.png" class="icon" id="notifIcon">
+
+                <img src="/User.png" class="icon" id="userIcon">
+                <span>Admin</span>
+
+                <!-- CERRAR SESIÓN) -->
+                <div id="userMenu" class="user-menu">
+                    <div class="user-menu-item" onclick="location='Login.html'">
+                        <img src="/logout.png">
+                        <span>Cerrar sesión</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+
+    <div class="main">
+        <@RenderBody() />
+    </div>
+
+
+    <!-- ========== MODAL ========== -->
+    <div id="modal" class="modal-backdrop">
+        <div class="modal-box">
+            <h3>¿Estás seguro de eliminar PapasGril?</h3>
+            <div class="modal-buttons">
+                <button class="btn-modal-accept">✔ Aceptar</button>
+                <button class="btn-modal-cancel" onclick="closeModal()">✖ Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ========== CONTENEDOR DE NOTIFICACIONES ========== -->
+    <div id="notifications" class="notifications-container"></div>
+
+
+
+    <script>
+         /* ================== MODAL DE ELIMINAR ================== */
+
+         const modal = document.getElementById("modal");
+         const deleteBtns = document.querySelectorAll(".delete-btn");
+
+         deleteBtns.forEach(btn => {
+           btn.addEventListener("click", () => {
+             modal.style.display = "flex";
+           });
+         });
+
+         function closeModal() {
+           modal.style.display = "none";
+         }
+
+         window.addEventListener("click", (e) => {
+           if (e.target === modal) closeModal();
+         });
+
+
+
+         /* ================== SISTEMA DE NOTIFICACIONES ================== */
+
+         const notifIcon = document.getElementById("notifIcon");
+         const notifContainer = document.getElementById("notifications");
+         const notifBadge = document.getElementById("notifBadge");
+
+         let notifCount = 0;
+         let pendingNotifs = [];
+
+         function updateBadge() {
+           if (notifCount > 0) {
+             notifBadge.style.display = "block";
+             notifBadge.textContent = notifCount;
+           } else {
+             notifBadge.style.display = "none";
+           }
+         }
+
+         function addPendingNotification(title, subtitle, time) {
+           pendingNotifs.push({ title, subtitle, time });
+           notifCount++;
+           updateBadge();
+         }
+
+         function showNotifications() {
+           notifContainer.innerHTML = "";
+
+           pendingNotifs.forEach(data => {
+             const box = document.createElement("div");
+             box.classList.add("notification");
+
+             box.innerHTML = `
+               <div class="close-btn">×</div>
+               <div class="inner-bubble">
+                 <div class="icon-div"></div>
+                 <div class="text">
+                   <div class="title">${data.title}</div>
+                   <div class="subtitle">${data.subtitle}</div>
+                 </div>
+                 <div class="time">${data.time}</div>
+               </div>
+             `;
+
+             notifContainer.appendChild(box);
+             setTimeout(() => box.classList.add("show"), 50);
+
+             box.querySelector(".close-btn").onclick = () => box.remove();
+           });
+
+           pendingNotifs = [];
+           notifCount = 0;
+           updateBadge();
+         }
+
+         notifIcon.addEventListener("click", () => {
+           showNotifications();
+         });
+
+
+         // addPendingNotification("Nueva solicitud de registro", "Mozarella pizza...", "7:25 AM");
+         // addPendingNotification("Nueva solicitud de registro", "Donas rellenas...", "7:26 AM");
+
+
+
+
+
+        /* ============== MENÚ DE USUARIO (CERRAR SESIÓN) ============== */
+
+        const userIcon = document.getElementById("userIcon");
+         const userMenu = document.getElementById("userMenu");
+
+         // Mostrar / ocultar
+         userIcon.addEventListener("click", (e) => {
+           e.stopPropagation();
+           userMenu.style.display = userMenu.style.display === "block" ? "none" : "block";
+         });
+
+         document.addEventListener("click", (e) => {
+           if (!userMenu.contains(e.target) && e.target !== userIcon) {
+             userMenu.style.display = "none";
+           }
+         });
+
+
+    </script>
+
+
+
+
+
+</body>
+</html>

@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel – MenuApp</title>
+
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #f7f7f7;
+        background-image: url("/Images/Background.png");
+    }
+
+  /* ================ HEADER ================ */
+  .header {
+    width: 100%;
+    background: linear-gradient(90deg, #F7971E 0%, #FFD200 100%);
+    color: white;
+    padding: 20px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-sizing: border-box;
+  }
+
+  .header-left {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .logo-header {
+    position: absolute;
+    top: 50%;
+    left: 10%;
+    transform: translate(-81%, -300%);
+    height: 180px;
+    margin-top: 10px;
+  }
+
+  .header small {
+    font-size: 12px;
+    margin-top: 30px;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+  }
+
+  .btn-request {
+    background: white;
+    border: none;
+    padding: 8px 18px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  .icons {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    color: white;
+    font-size: 14px;
+  }
+
+  .icon {
+    width: 22px;
+    cursor: pointer;
+  }
+
+  .main {
+    min-height: 835px;
+    background: white;
+    padding: 40px 60px;
+  }
+
+  .panel-box {
+    background: white;
+    border-radius: 15px;
+    padding: 35px;
+    border: 1px solid black;
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  .panel-header img {
+    width: 30px;
+  }
+
+  .panel-title {
+    font-size: 20px;
+    font-weight: bold;
+  }
+
+  .panel-subtitle {
+    color: gray;
+    font-size: 14px;
+    margin-bottom: 25px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+  }
+
+  th {
+    text-align: left;
+    padding-bottom: 12px;
+    color: #555;
+  }
+
+  td {
+    padding: 15px 0;
+    border-top: 1px solid #eee;
+  }
+
+  .btn-accept {
+    background: #2ecc71;
+    color: white;
+    border: none;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .btn-reject {
+    background: #e74c3c;
+    color: white;
+    border: none;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  /* ================ MODAL ================ */
+  .modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.7);
+    display: none;              /* ← Importante */
+    justify-content: center;
+    align-items: center;
+    z-index: 999;
+  }
+
+  .modal-box {
+    background: #0f0f0f;
+    padding: 25px;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 450px;
+    text-align: center;
+    color: white;
+    box-shadow: 0 0 10px black;
+  }
+
+  .modal-buttons {
+    margin-top: 20px;
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+  }
+
+  .btn-modal-accept {
+    padding: 8px 20px;
+    border: none;
+    border-radius: 6px;
+    background: #00c13b;
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+  }
+
+  .btn-modal-cancel {
+    padding: 8px 20px;
+    border: none;
+    border-radius: 6px;
+    background: #d00000;
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+  }
+</style>
+</head>
+
+
+
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <img class="logo-header" src="/Images/MenuApp-LogoWhite.png" onclick="location='Index.html'">
+    <small>Panel de Administración</small>
+  </div>
+
+  <div class="header-right">
+    <button onclick="location.href='Index.html'" class="btn-request">Ver restaurantes</button>
+    <button class="btn-request">Solicitudes de registro</button>
+
+    <div class="icons">
+      <img src="/Images/Notification.png" class="icon">
+      <img src="/Images/User.png" class="icon">
+      <span>Admin</span>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+
+  <div class="panel-box">
+
+    <div class="panel-header">
+      <img src="/Images/Clock.png">
+      <span class="panel-title">Registros pendientes de aprobación</span>
+    </div>
+
+    <div class="panel-subtitle">
+      Revisa y aprueba los nuevos registros de restaurantes
+    </div>
+
+    <table id="tablaSolicitudes">
+      <thead>
+        <tr>
+          <th>Restaurante</th>
+          <th>Email</th>
+          <th>Teléfono</th>
+          <th>Fecha de Solicitud</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody id="tbodySolicitudes">
+        <tr>
+          <td colspan="5" style="text-align: center; padding: 20px;">Cargando solicitudes...</td>
+        </tr>
+      </tbody>
+    </table>
+
+  </div>
+</div>
+
+<!-- ===================== MODAL ===================== -->
+<div id="modal" class="modal-backdrop">
+  <div class="modal-box">
+    <h3>¿Estás seguro de rechazar el registro?</h3>
+    <p id="modalRestaurante" style="margin: 15px 0;"></p>
+    <textarea id="observaciones" placeholder="Observaciones (opcional)" style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #ddd; margin: 10px 0; min-height: 80px; font-family: Arial;"></textarea>
+    <div class="modal-buttons">
+      <button class="btn-modal-accept" onclick="confirmarRechazo()">✔ Confirmar</button>
+      <button class="btn-modal-cancel" onclick="closeModal()">✖ Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let solicitudActual = null;
+const modal = document.getElementById("modal");
+
+async function cargarSolicitudes() {
+  try {
+    const response = await fetch('/api/Solicitudes/SolicitudesPendientes');
+    const solicitudes = await response.json();
+
+    const tbody = document.getElementById('tbodySolicitudes');
+    
+    if (!response.ok || solicitudes.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 20px;">No hay solicitudes pendientes</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = solicitudes.map(s => {
+      const fecha = new Date(s.fechaSolicitud);
+      const fechaFormateada = fecha.toLocaleDateString('es-ES', { 
+        day: '2-digit', 
+        month: '2-digit', 
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+
+      return `
+        <tr>
+          <td>${s.nombreRestaurante}</td>
+          <td>${s.correoElectronico}</td>
+          <td>${s.telefono}</td>
+          <td>${fechaFormateada}</td>
+          <td>
+            <button class="btn-accept" onclick="aprobarSolicitud(${s.idSolicitud}, '${s.nombreRestaurante}', '${s.correoElectronico}', '${s.telefono}')">✔ Aceptar</button>
+            <button class="btn-reject" onclick="openModal(${s.idSolicitud}, '${s.nombreRestaurante}')">✖ Rechazar</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  } catch (error) {
+    console.error('Error al cargar solicitudes:', error);
+    document.getElementById('tbodySolicitudes').innerHTML = 
+      '<tr><td colspan="5" style="text-align: center; padding: 20px; color: red;">Error al cargar las solicitudes</td></tr>';
+  }
+}
+
+function aprobarSolicitud(idSolicitud, nombreRestaurante, email, telefono) {
+  // Guardar datos en sessionStorage para pasarlos a la siguiente página
+  sessionStorage.setItem('solicitudData', JSON.stringify({
+    idSolicitud: idSolicitud,
+    nombreRestaurante: nombreRestaurante,
+    email: email,
+    telefono: telefono
+  }));
+  location.href = 'EnviarCredenciales.html';
+}
+
+function openModal(idSolicitud, nombreRestaurante) {
+  solicitudActual = idSolicitud;
+  document.getElementById('modalRestaurante').textContent = `Restaurante: ${nombreRestaurante}`;
+  document.getElementById('observaciones').value = '';
+  modal.style.display = "flex";
+}
+
+function closeModal() {
+  modal.style.display = "none";
+  solicitudActual = null;
+}
+
+async function confirmarRechazo() {
+  if (!solicitudActual) return;
+
+  const observaciones = document.getElementById('observaciones').value.trim();
+
+  try {
+    const response = await fetch('/api/Solicitudes/RechazarSolicitud', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        idSolicitud: solicitudActual,
+        observaciones: observaciones || null
+      })
+    });
+
+    if (response.ok) {
+      closeModal();
+      cargarSolicitudes();
+      alert('Solicitud rechazada correctamente');
+    } else {
+      const data = await response.json();
+      alert('Error: ' + (data.mensaje || 'No se pudo rechazar la solicitud'));
+    }
+  } catch (error) {
+    console.error('Error:', error);
+    alert('Error de conexión. Por favor, intenta nuevamente.');
+  }
+}
+
+// Cerrar al hacer clic fuera de la caja
+window.addEventListener("click", function(e) {
+  if (e.target === modal) {
+    closeModal();
+  }
+});
+
+// Cargar solicitudes al cargar la página
+cargarSolicitudes();
+</script>
+
+</body>
+</html>

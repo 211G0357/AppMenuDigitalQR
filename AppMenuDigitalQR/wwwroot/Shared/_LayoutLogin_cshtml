@@ -1,0 +1,153 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login MenuApp</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #fff;
+      background-image: url('/Background.png');
+      background-size: cover;
+      background-position: center;
+    }
+  
+    .header {
+      position: relative;
+      background: linear-gradient(90deg, #F7971E 0%, #FFD200 100%);
+      color: white;
+      text-align: center;
+      padding: 25px 0;
+      font-size: 32px;
+      letter-spacing: 1px;
+      height: 50px;
+      overflow: visible;
+    }
+  
+    .logo-header {
+      position: absolute;
+      top: 80%;
+      left: 50%;
+      transform: translate(-50%, -60%);
+      height: 300px;
+    }
+  
+    .header small {
+      margin-top: 40px;
+      display: block;
+      font-size: 12px;
+    }
+  
+    /* CARD */
+    .card {
+      width: 450px;
+      margin: 60px auto;
+      background: white;
+      padding: 40px 55px; 
+      border-radius: 12px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+    }
+  
+    h2 {
+      margin: 0 0 4px 0;
+      font-size: 22px;
+    }
+  
+    .subtitle {
+      color: #777;
+      font-size: 14px;
+      margin-bottom: 25px;
+    }
+  
+    /* Tabs */
+    .tabs {
+      background-color: #e3e3e3;
+      border-radius: 30px;
+      display: flex;
+      padding: 5px;                  
+      margin: 30px 0;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 12px 0;
+      border-radius: 25px;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+      background: white;
+    }
+
+    .tab.active {
+      background: black;
+      color: white;
+    }
+  
+    /* INPUTS */
+    .label {
+      font-size: 14px;
+      margin-bottom: 6px;
+      display: block;
+    }
+  
+    .input, 
+    .btn-submit {
+      width: 100%;      
+      box-sizing: border-box; 
+      display: block;          
+    }
+
+    .input {
+      padding: 14px;
+      border-radius: 6px;
+      border: 1px solid #ddd;
+      background: #f5f2f2;
+      margin-bottom: 25px; 
+    }
+  
+    .forgot {
+      text-align: right;
+      font-size: 12px;
+      color: #0099ff;
+      cursor: pointer;
+      margin-top: -10px;
+      margin-bottom: 30px;
+    }
+  
+    /* BOTÓN */
+    .btn-submit {
+      padding: 14px;
+      border: none;
+      background: black;
+      color: white;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-bottom: 25px;
+    }
+  
+    .error {
+      margin-top: 10px;
+      color: red;
+      font-size: 13px;
+      text-align: center;
+    }
+  </style>
+  
+</head>
+<body>
+
+  <div class="header">
+    <img class="logo-header" src="/MenuApp-LogoWhite.png">
+    <small>Acceso para administradores y dueños de restaurantes</small>
+  </div>
+
+  <div class="card">
+ <@renderbody() @>  
+  </div>
+
+</body>
+</html>

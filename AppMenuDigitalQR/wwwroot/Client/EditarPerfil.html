@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel – MenuApp</title>
+
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background-image: url("/Images/Background.png");
+    }
+
+  .header {
+    width: 100%;
+    background: linear-gradient(90deg, #F7971E 0%, #FFD200 100%);
+    color: white;
+    padding: 20px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-sizing: border-box;
+    position: relative;
+  }
+
+  .header-left {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .logo-header {
+  position: absolute;
+  top: 50%;
+  left: -35px;      
+  transform: translateY(-50%);  
+  height: 200px;        
+  margin: 0;
+}
+
+  .header small {
+    font-size: 12px;
+    margin-top:30px;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+  }
+
+  .btn-request {
+    background: white;
+    border: none;
+    padding: 8px 18px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  .icons {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    color: white;
+    font-size: 14px;
+    position: relative;
+  }
+
+  .icon {
+    width: 22px;
+    cursor: pointer;
+  }
+
+  /* -------- CONTADOR NOTIFICACIONES -------- */
+  .notif-badge {
+    position: absolute;
+    top: -8px;
+    right: 86px;
+    background: red;
+    color: white;
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 50%;
+    font-weight: bold;
+    display: none;
+  }
+
+  .search-box {
+    width: 60%;
+    margin: 25px auto;
+    display: block;
+    padding: 12px 18px;
+    border-radius: 20px;
+    border: 1px solid #ddd;
+    font-size: 15px;
+    outline: none;
+    background: white;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+  }
+
+  .cards-container {
+    display: flex;
+    gap: 25px;
+    padding: 20px 50px;
+    flex-wrap: wrap;
+  }
+
+  .card {
+    width: 270px;
+    height: 350px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+    overflow: hidden;
+  }
+
+  .card img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+  }
+
+  .card-body {
+    padding: 15px;
+  }
+
+  .card-title {
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 5px;
+  }
+
+  .card-desc {
+    font-size: 13px;
+    color: #7a7a7a;
+    margin-bottom: 12px;
+  }
+
+  .card-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 90px;
+  }
+
+  .card-buttons img {
+    width: auto;
+    height: 20px;
+    cursor: pointer;
+  }
+
+  .main {
+    min-height: 835px;
+    padding-top: 40px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+  }
+
+
+  /* -------- MODAL -------- */
+  .modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.7);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 999;
+  }
+
+  .modal-box {
+    background: #0f0f0f;
+    padding: 25px;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 450px;
+    text-align: center;
+    color: white;
+    box-shadow: 0 0 10px black;
+  }
+
+  .modal-buttons {
+    margin-top: 20px;
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+  }
+
+  .btn-modal-accept {
+    padding: 8px 20px;
+    border: none;
+    border-radius: 6px;
+    background: #00c13b;
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+  }
+
+  .btn-modal-cancel {
+    padding: 8px 20px;
+    border: none;
+    border-radius: 6px;
+    background: #d00000;
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+  }
+
+
+  /* -------- NOTIFICACIONES -------- */
+  .notifications-container {
+    position: fixed;
+    top: 90px;
+    right: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    z-index: 1000;
+  }
+
+  .notification {
+    width: 320px;
+    padding: 18px 20px;
+    background: rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(15px);
+    border-radius: 22px;
+    color: #000;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255,255,255,0.4);
+    opacity: 0;
+    transform: translateY(-25px);
+    transition: all 0.3s ease;
+    position: relative;
+  }
+
+  .notification.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .close-btn {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    background: rgba(255,255,255,0.4);
+    border: 1px solid rgba(0,0,0,0.3);
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 20px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 12px;
+    backdrop-filter: blur(7px);
+  }
+
+  .inner-bubble {
+    background: rgba(255,255,255,0.3);
+    padding: 15px 20px;
+    border-radius: 30px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+
+  .icon-div {
+    width: 40px;
+    height: 40px;
+    background: rgba(255,255,255,0.7);
+    border-radius: 12px;
+  }
+
+  .text {
+    flex: 1;
+  }
+
+  .title {
+    font-weight: bold;
+    font-size: 16px;
+  }
+
+  .subtitle {
+    color: #555;
+    font-size: 14px;
+    margin-top: 2px;
+  }
+
+  .time {
+    font-size: 14px;
+  }
+
+
+  /* ---------- MENÚ DE USUARIO (CERRAR SESIÓN) ---------- */
+  .user-menu {
+    position: absolute;
+    top: 30px;
+    left: -30px;
+    color: white;
+    width: 180px;
+    padding: 15px 18px;
+    border-radius: 12px;
+    display: none;
+    z-index: 2000;
+    background-color: black;
+  }
+
+  .user-menu-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .user-menu-close {
+    cursor: pointer;
+    font-size: 18px;
+    font-weight: bold;
+  }
+
+  .user-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    font-size: 15px;
+    padding: 8px 0;
+  }
+
+  .user-menu-item img {
+    width: 22px;
+  }
+
+/* ---------- TARJETA AMARILLA ---------- */
+.welcome-box {
+  width: 90%;
+  max-width: 1100px;
+  margin: 0 auto;
+  background: linear-gradient(90deg, #FFF200, #FF9100);
+  padding: 30px 40px;
+  border-radius: 18px;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+}
+
+.welcome-box h2 {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 700;
+}
+
+.welcome-box p {
+  margin-top: 8px;
+  color: #333;
+  font-size: 16px;
+}
+
+
+.section-title {
+  width: 85%;
+  max-width: 1100px;
+  margin: 35px auto 10px auto;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+ /* MAIN */
+ .main {
+    padding: 30px;
+  }
+
+  .back-btn {
+    margin-left: 30px;
+    font-size: 30px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  /* TABS */
+  .tabs {
+    margin: 20px 0;
+  }
+
+  .tab-btn {
+    background: white;
+    border: 1px solid #cfcfcf;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-right: 10px;
+  }
+
+  .select {
+    border: 1px solid black !important;
+  }
+
+  .form-card {
+    width: 95%;
+    max-width: 1700px;
+    height: 600px;
+    background: #fff;
+    margin: 10px auto;
+    padding: 60px;
+    border: 1px solid #dcdcdc;
+    border-radius: 15px;
+    position: relative;
+}
+
+
+  .form-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 30px;
+  }
+
+  .form-icon {
+    width: 30px;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px 40px;
+    margin-top: 20px;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .form-group label {
+    font-size: 14px;
+    margin-bottom: 5px;
+  }
+
+  .form-group input {
+    padding: 12px;
+    border-radius: 7px;
+    border: 1px solid #e6e6e6;
+    background: #f7f3f3;
+    outline: none;
+  }
+
+  .form-actions {
+    margin-top: 25px;
+  }
+
+  .btn-submit {
+    background: #000;
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+    width: 400px;
+  }
+
+  .logo {
+    position: absolute;
+    top: 30px;
+    right: 40px;
+    font-size: 60px;
+    font-weight: bold;
+    color: #ffefc2;
+    line-height: 55px;
+    text-align: right;
+  }
+
+  .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.file-display {
+  background: #f5f1f1;
+  border-radius: 6px;
+  padding: 10px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  transition: 0.2s ease;
+  border: 1px solid #ddd;
+}
+
+.file-display:hover {
+  background: #e8e4e4;
+}
+
+.file-display span {
+  font-size: 14px;
+  color: #555;
+}
+
+.file-display .icon {
+  width: 22px;
+  height: 22px;
+  opacity: 0.7;
+}
+
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <img class="logo-header" src="/Images/MenuApp-LogoWhite.png">
+    <small>Gestion de restaurante</small>
+  </div>
+
+  <div class="header-right">
+
+    <div class="icons">
+      <img src="/Images/User.png" class="icon" id="userIcon">
+      <span>Papas grill</span>
+
+      <!-- CERRAR SESIÓN) -->
+      <div id="userMenu" class="user-menu">
+        <div class="user-menu-item" onclick="location='Login.html'">
+          <img src="/Images/logout.png">
+          <span>Cerrar sesión</span>
+        </div>
+        <div class="user-menu-item" onclick="location='Login.html'">
+            <img src="/Images/Edit.png">
+            <span>Editar Perfil</span>
+          </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<div class="main">
+  <div class="back-btn" onclick="location='Index.html'">
+    <img src="/Images/returnicon.png" alt="volver">
+  </div>
+  
+  
+    <!-- FORM CARD -->
+    <div class="form-card">
+  
+      <div class="form-header">
+        <img src="/Images/Clock.png" class="form-icon">
+        <h2>Editar Informacion</h2>
+      </div>
+  
+      <div class="form-grid">
+  
+        <div class="form-group">
+          <label>Nombre</label>
+          <input type="text" id="nombreInput" placeholder="Nombre">
+        </div>
+
+        <div class="form-group">
+          <label>Correo electrónico</label>
+          <input type="email" id="correoInput" placeholder="correo@ejemplo.com">
+        </div>
+  
+        <div class="form-group">
+          <label>Imagen de perfil</label>
+          
+          <div class="file-display" onclick="document.getElementById('imagenPerfilInput').click()">
+            <span id="imagenPerfilTexto">Solo se aceptan imágenes JPG / PNG</span>
+            <img src="/Images/Upload.png" class="icon">
+          </div>
+          
+          <input type="file" id="imagenPerfilInput" accept="image/png, image/jpeg, image/jpg" style="display:none;">
+          
+          <div id="previewImagen" style="margin-top: 15px; display: none;">
+            <img id="previewImg" src="" alt="Preview" style="max-width: 200px; max-height: 200px; border-radius: 8px; border: 1px solid #ddd; object-fit: cover; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+          </div>
+        </div>
+          
+  
+      </div>
+  
+      <div class="form-actions">
+        <button class="btn-submit" id="btnGuardarPerfil">Guardar Cambios</button>
+      </div>
+  
+      <span class="logo">Menu<br>App</span>
+  
+    </div>
+  
+  </div>
+  
+
+
+<script src="/js/jwt-helper.js"></script>
+<script>
+
+ /* ============== MENÚ DE USUARIO (CERRAR SESIÓN) ============== */
+  
+ const userIcon = document.getElementById("userIcon");
+  const userMenu = document.getElementById("userMenu");
+  
+  // Mostrar / ocultar 
+  userIcon.addEventListener("click", (e) => {
+    e.stopPropagation(); 
+    userMenu.style.display = userMenu.style.display === "block" ? "none" : "block";
+  });
+  
+  document.addEventListener("click", (e) => {
+    if (!userMenu.contains(e.target) && e.target !== userIcon) {
+      userMenu.style.display = "none";
+    }
+  });
+
+  // ============== CARGAR PERFIL ==============
+  let imagenSeleccionada = null;
+
+  async function cargarPerfil() {
+    try {
+      const token = localStorage.getItem('jwtToken');
+      if (!token) {
+        alert('No estás autenticado. Por favor, inicia sesión.');
+        window.location.href = '/Login.html';
+        return;
+      }
+
+      const response = await fetch('/api/Usuarios/perfil', {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+
+      if (response.ok) {
+        const usuario = await response.json();
+        
+        // Llenar los campos con los datos actuales
+        document.getElementById('nombreInput').value = usuario.nombre || '';
+        document.getElementById('correoInput').value = usuario.correoElectronico || '';
+        
+        // Mostrar imagen de perfil actual si existe
+        if (usuario.imagenPerfil) {
+          document.getElementById('previewImg').src = usuario.imagenPerfil;
+          document.getElementById('previewImagen').style.display = 'block';
+          document.getElementById('imagenPerfilTexto').textContent = 'Imagen actual';
+        }
+      } else if (response.status === 401) {
+        alert('Tu sesión ha expirado. Por favor, inicia sesión nuevamente.');
+        localStorage.removeItem('jwtToken');
+        window.location.href = '/Login.html';
+      } else {
+        const error = await response.json();
+        alert('Error al cargar el perfil: ' + (error.mensaje || 'Error desconocido'));
+      }
+    } catch (error) {
+      console.error('Error al cargar el perfil:', error);
+      alert('Error al cargar el perfil');
+    }
+  }
+
+  // ============== PREVIEW DE IMAGEN ==============
+  document.getElementById('imagenPerfilInput').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+      // Validar tipo de archivo
+      if (!file.type.match('image/jpeg') && !file.type.match('image/jpg') && !file.type.match('image/png')) {
+        alert('Solo se permiten archivos JPG, JPEG o PNG');
+        e.target.value = '';
+        return;
+      }
+
+      // Validar tamaño (5MB)
+      if (file.size > 5 * 1024 * 1024) {
+        alert('La imagen no puede superar los 5MB');
+        e.target.value = '';
+        return;
+      }
+
+      imagenSeleccionada = file;
+      
+      // Mostrar preview
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        document.getElementById('previewImg').src = e.target.result;
+        document.getElementById('previewImagen').style.display = 'block';
+        document.getElementById('imagenPerfilTexto').textContent = file.name;
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+
+  // ============== GUARDAR PERFIL ==============
+  async function guardarPerfil() {
+    try {
+      const token = localStorage.getItem('jwtToken');
+      if (!token) {
+        alert('No estás autenticado. Por favor, inicia sesión.');
+        window.location.href = '/Login.html';
+        return;
+      }
+
+      const nombre = document.getElementById('nombreInput').value.trim();
+      const correo = document.getElementById('correoInput').value.trim();
+
+      // Validaciones básicas
+      if (!nombre) {
+        alert('El nombre es requerido');
+        return;
+      }
+
+      if (!correo) {
+        alert('El correo electrónico es requerido');
+        return;
+      }
+
+      // Validar formato de email
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(correo)) {
+        alert('Por favor, ingresa un correo electrónico válido');
+        return;
+      }
+
+      // Crear FormData para enviar archivo
+      const formData = new FormData();
+      formData.append('nombre', nombre);
+      formData.append('correoElectronico', correo);
+      
+      if (imagenSeleccionada) {
+        formData.append('imagenPerfil', imagenSeleccionada);
+      }
+
+      // Deshabilitar botón mientras se procesa
+      const btnGuardar = document.getElementById('btnGuardarPerfil');
+      btnGuardar.disabled = true;
+      btnGuardar.textContent = 'Guardando...';
+
+      const response = await fetch('/api/Usuarios/perfil', {
+        method: 'PUT',
+        headers: {
+          'Authorization': `Bearer ${token}`
+          // No establecer Content-Type, el navegador lo hará automáticamente con FormData
+        },
+        body: formData
+      });
+
+      if (response.ok) {
+        const resultado = await response.json();
+        alert('Perfil actualizado exitosamente');
+        
+        // Actualizar imagen de preview si se subió una nueva
+        if (resultado.usuario && resultado.usuario.imagenPerfil) {
+          document.getElementById('previewImg').src = resultado.usuario.imagenPerfil;
+          document.getElementById('imagenPerfilTexto').textContent = 'Imagen actualizada';
+        }
+        
+        // Limpiar selección de archivo
+        document.getElementById('imagenPerfilInput').value = '';
+        imagenSeleccionada = null;
+        
+        // Opcional: redirigir después de unos segundos
+        setTimeout(() => {
+          window.location.href = '/Client/Index.html';
+        }, 1000);
+      } else if (response.status === 401) {
+        alert('Tu sesión ha expirado. Por favor, inicia sesión nuevamente.');
+        localStorage.removeItem('jwtToken');
+        window.location.href = '/Login.html';
+      } else {
+        const error = await response.json();
+        alert('Error al actualizar el perfil: ' + (error.mensaje || 'Error desconocido'));
+      }
+
+      // Rehabilitar botón
+      btnGuardar.disabled = false;
+      btnGuardar.textContent = 'Guardar Cambios';
+    } catch (error) {
+      console.error('Error al guardar el perfil:', error);
+      alert('Error al guardar el perfil');
+      
+      // Rehabilitar botón
+      const btnGuardar = document.getElementById('btnGuardarPerfil');
+      btnGuardar.disabled = false;
+      btnGuardar.textContent = 'Guardar Cambios';
+    }
+  }
+
+  // Event listener para el botón
+  document.getElementById('btnGuardarPerfil').addEventListener('click', guardarPerfil);
+
+  // Cargar perfil al cargar la página
+  document.addEventListener('DOMContentLoaded', function() {
+    // Verificar autenticación
+    const token = localStorage.getItem('jwtToken');
+    if (!token) {
+      alert('No estás autenticado. Por favor, inicia sesión.');
+      window.location.href = '/Login.html';
+      return;
+    }
+
+    // Verificar si el token está expirado
+    if (typeof isTokenExpired !== 'undefined' && isTokenExpired(token)) {
+      alert('Tu sesión ha expirado. Por favor, inicia sesión nuevamente.');
+      localStorage.removeItem('jwtToken');
+      window.location.href = '/Login.html';
+      return;
+    }
+
+    cargarPerfil();
+  });
+
+</script>
+
+ 
+
+  
+  
+</body>
+</html>

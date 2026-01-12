@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel – MenuApp</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-image: url("/Images/Background.png");
+    }
+
+    .header {
+      width: 100%;
+      background: linear-gradient(90deg, #F7971E 0%, #FFD200 100%);
+      color: white;
+      padding: 20px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-sizing: border-box;
+      position: relative;
+    }
+
+    .header-left {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .logo-header {
+      position: absolute;
+      top: 50%;
+      left: -35px;
+      transform: translateY(-50%);
+      height: 200px;
+      margin: 0;
+    }
+
+    .header small {
+      font-size: 12px;
+      margin-top: 30px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 25px;
+    }
+
+    .btn-request {
+      background: white;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .icons {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      color: white;
+      font-size: 14px;
+      position: relative;
+    }
+
+    .icon {
+      width: 22px;
+      cursor: pointer;
+    }
+
+    /* -------- CONTADOR NOTIFICACIONES -------- */
+    .notif-badge {
+      position: absolute;
+      top: -8px;
+      right: 86px;
+      background: red;
+      color: white;
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 50%;
+      font-weight: bold;
+      display: none;
+    }
+
+    .search-box {
+      width: 60%;
+      margin: 25px auto;
+      display: block;
+      padding: 12px 18px;
+      border-radius: 20px;
+      border: 1px solid #ddd;
+      font-size: 15px;
+      outline: none;
+      background: white;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+    }
+
+    .cards-container {
+      display: flex;
+      gap: 25px;
+      padding: 20px 50px;
+      flex-wrap: wrap;
+    }
+
+    .card {
+      width: 270px;
+      height: 350px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+      overflow: hidden;
+    }
+
+    .card img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+    }
+
+    .card-body {
+      padding: 15px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+
+    .card-desc {
+      font-size: 13px;
+      color: #7a7a7a;
+      margin-bottom: 12px;
+    }
+
+    .card-buttons {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 90px;
+    }
+
+    .card-buttons img {
+      width: auto;
+      height: 20px;
+      cursor: pointer;
+    }
+
+    .main {
+      min-height: 835px;
+      padding-top: 40px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+    }
+
+
+    /* -------- MODAL -------- */
+    .modal-backdrop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+    }
+
+    .modal-box {
+      background: #0f0f0f;
+      padding: 25px;
+      border-radius: 12px;
+      width: 90%;
+      max-width: 450px;
+      text-align: center;
+      color: white;
+      box-shadow: 0 0 10px black;
+    }
+
+    .modal-buttons {
+      margin-top: 20px;
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+    }
+
+    .btn-modal-accept {
+      padding: 8px 20px;
+      border: none;
+      border-radius: 6px;
+      background: #00c13b;
+      color: white;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .btn-modal-cancel {
+      padding: 8px 20px;
+      border: none;
+      border-radius: 6px;
+      background: #d00000;
+      color: white;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+
+    /* -------- NOTIFICACIONES -------- */
+    .notifications-container {
+      position: fixed;
+      top: 90px;
+      right: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      z-index: 1000;
+    }
+
+    .notification {
+      width: 320px;
+      padding: 18px 20px;
+      background: rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(15px);
+      border-radius: 22px;
+      color: #000;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      opacity: 0;
+      transform: translateY(-25px);
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .notification.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      background: rgba(255, 255, 255, 0.4);
+      border: 1px solid rgba(0, 0, 0, 0.3);
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      text-align: center;
+      line-height: 20px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 12px;
+      backdrop-filter: blur(7px);
+    }
+
+    .inner-bubble {
+      background: rgba(255, 255, 255, 0.3);
+      padding: 15px 20px;
+      border-radius: 30px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .icon-div {
+      width: 40px;
+      height: 40px;
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: 12px;
+    }
+
+    .text {
+      flex: 1;
+    }
+
+    .title {
+      font-weight: bold;
+      font-size: 16px;
+    }
+
+    .subtitle {
+      color: #555;
+      font-size: 14px;
+      margin-top: 2px;
+    }
+
+    .time {
+      font-size: 14px;
+    }
+
+
+    /* ---------- MENÚ DE USUARIO (CERRAR SESIÓN) ---------- */
+    .user-menu {
+      position: absolute;
+      top: 30px;
+      left: -30px;
+      color: white;
+      width: 180px;
+      padding: 15px 18px;
+      border-radius: 12px;
+      display: none;
+      z-index: 2000;
+      background-color: black;
+    }
+
+    .user-menu-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .user-menu-close {
+      cursor: pointer;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .user-menu-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 15px;
+      padding: 8px 0;
+    }
+
+    .user-menu-item img {
+      width: 22px;
+    }
+
+    /* ---------- TARJETA AMARILLA ---------- */
+    .welcome-box {
+      width: 90%;
+      max-width: 1100px;
+      margin: 0 auto;
+      background: linear-gradient(90deg, #FFF200, #FF9100);
+      padding: 30px 40px;
+      border-radius: 18px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .welcome-box h2 {
+      margin: 0;
+      font-size: 34px;
+      font-weight: 700;
+    }
+
+    .welcome-box p {
+      margin-top: 8px;
+      color: #333;
+      font-size: 16px;
+    }
+
+
+    .section-title {
+      width: 85%;
+      max-width: 1100px;
+      margin: 35px auto 10px auto;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    /* ---------- CARDS ---------- */
+    .action-cards {
+      width: 85%;
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      gap: 25px;
+    }
+
+    .action-card {
+      flex: 1;
+      max-width: 300px;
+      min-width: 250px;
+      background: #ffffff;
+      border-radius: 15px;
+      padding: 25px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      border: 1px solid #dcdcdc;
+      display: flex;
+      flex-direction: column;
+    }
+
+
+    .icon-box {
+      width: 45px;
+      height: 45px;
+      background: #f5f5f5;
+      border-radius: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .icon-box img {
+      width: 22px;
+    }
+
+    .action-card h4 {
+      font-size: 17px;
+      margin: 15px 0 5px 0;
+    }
+
+    .action-card p {
+      font-size: 14px;
+      color: #777;
+      margin-bottom: 25px;
+    }
+
+    .action-card button {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #cfcfcf;
+      background: #fafafa;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .action-card:hover {
+      background-color: black;
+      color: white;
+    }
+
+    .add-product-container {
+      width: 90%;
+      max-width: 1200px;
+      margin: 40px auto;
+      background: white;
+      border-radius: 18px;
+      padding: 40px;
+      display: flex;
+      gap: 40px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .left-panel {
+      flex: 1;
+    }
+
+    .right-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .title {
+      font-size: 22px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .back-icon {
+      width: 26px;
+      cursor: pointer;
+    }
+
+    .subtitle {
+      color: #555;
+      margin-bottom: 20px;
+    }
+
+    .section-label {
+      font-size: 15px;
+      font-weight: bold;
+      margin-top: 15px;
+    }
+
+    .section-desc {
+      font-size: 13px;
+      color: #777;
+      margin-bottom: 10px;
+    }
+
+    .input-label {
+      font-size: 14px;
+      margin-top: 15px;
+      display: block;
+      font-weight: bold;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 12px 15px;
+      border-radius: 10px;
+      border: 1px solid #ddd;
+      background: #f8f8f8;
+      margin-top: 5px;
+      font-size: 14px;
+    }
+
+    .image-upload {
+      width: 90%;
+      height: 320px;
+      border: 1px solid black;
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .image-upload:hover {
+      border-color: black;
+    }
+
+    .upload-circle {
+      width: 70px;
+      height: 70px;
+      background: #eaeaea;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .upload-icon {
+      width: 30px;
+    }
+
+    .upload-text {
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+    .upload-limit {
+      margin-top: 5px;
+      color: #777;
+      font-size: 12px;
+    }
+
+    .add-product-btn {
+      width: 90%;
+      max-width: 1200px;
+      display: block;
+      margin: 25px auto;
+      background: black;
+      color: white;
+      padding: 15px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .image-title-box {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      margin-left: 60px;
+      gap: 10px;
+      margin-bottom: 5px;
+    }
+
+    .camera-icon {
+      width: 28px;
+      opacity: 0.85;
+    }
+
+    .img-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: bold;
+    }
+
+    .img-sub {
+      margin: 0;
+      font-size: 13px;
+      color: #888;
+    }
+
+    .button-wrapper {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+    }
+
+      .back-btn {
+          margin-left: 30px;
+          font-size: 30px;
+          font-weight: bold;
+          cursor: pointer;
+      }
+  </style>
+</head>
+
+<body>
+
+  <div class="header">
+    <div class="header-left">
+      <img class="logo-header" src="/Images/MenuApp-LogoWhite.png">
+      <small>Gestion de restaurante</small>
+    </div>
+
+    <div class="header-right">
+
+      <div class="icons">
+        <img src="/Images/User.png" class="icon" id="userIcon">
+        <span>Adrian</span>
+
+        <!-- CERRAR SESIÓN) -->
+        <div id="userMenu" class="user-menu">
+          <div class="user-menu-item" onclick="location='Login.html'">
+            <img src="/Images/logout.png">
+            <span>Cerrar sesión</span>
+          </div>
+          <div class="user-menu-item" onclick="location='Login.html'">
+            <img src="/Images/Edit.png">
+            <span>Editar Perfil</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+
+  <div class="main">
+      <div class="back-btn">
+          <a href="GestionarProductos.html">
+              <img src="/Images/returnicon.png"
+                   onclick="location.href='GestionarProductos.html'">
+          </a>
+      </div>
+      <div class="add-product-container">
+
+          <div class="left-panel">
+              <h2 class="title"><img src="/Images/Eye.png" class="back-icon"> Agregar Nuevo Producto</h2>
+              <p class="subtitle">Añade un nuevo producto al menú</p>
+
+              <h4 class="section-label">Información del producto</h4>
+              <p class="section-desc">Completa todos los datos de tu nuevo producto</p>
+
+              <label class="input-label">Nombre del producto</label>
+              <input class="input-field" type="text" id="nombreProducto" placeholder="Ej. Hamburguesa sencilla">
+
+              <label class="input-label">Descripción</label>
+              <input class="input-field" type="text" id="descripcionProducto" placeholder="Descripción del producto">
+
+              <label class="input-label">Categoría</label>
+              <select class="input-field" id="categoriaSelect">
+                  <option value="">Selecciona una categoría</option>
+              </select>
+
+              <label class="input-label">Precio</label>
+              <input class="input-field" type="number" id="precioProducto" min="0" step="0.01" value="0.00">
+
+              <label class="input-label">URL de la imagen</label>
+              <input class="input-field" type="text" id="imagenUrlProducto" placeholder="https://ejemplo.com/imagen.jpg">
+
+          </div>
+
+          <div class="right-panel">
+
+              <div class="image-title-box">
+                  <img src="/Images/Camera.png" class="camera-icon">
+                  <div>
+                      <h4 class="section-label img-title">Imagen del Producto</h4>
+                      <p class="section-desc img-sub">Una buena imagen aumenta las ventas un 30%</p>
+                  </div>
+              </div>
+
+              <div class="image-upload" onclick="document.getElementById('fileInput').click()">
+                  <input type="file" id="fileInput" accept="image/png, image/jpeg" style="display:none">
+
+                  <div class="upload-circle">
+                      <img src="/Images/Upload.png" class="upload-icon">
+                  </div>
+
+                  <p class="upload-text">Subir imagen</p>
+                  <small class="upload-limit">JPG, PNG hasta 5MB</small>
+              </div>
+
+              <div class="button-wrapper">
+                  <button class="add-product-btn" id="btnAgregarProducto">Agregar Producto</button>
+              </div>
+
+          </div>
+
+
+      </div>
+
+  </div>
+
+
+  <script src="/js/jwt-helper.js"></script>
+  <script src="/js/indexeddb.js?v=3"></script>
+  <script>
+    let categoriasData = [];
+    let menuActual = null;
+
+    // Verificar autenticación
+    (function () {
+      const token = localStorage.getItem('jwtToken');
+      if (!token || isTokenExpired(token)) {
+        localStorage.removeItem('jwtToken');
+        window.location.href = '/Login.html';
+        return;
+      }
+      const role = getUserRole(token);
+      const normalizedRole = role ? role.toLowerCase().trim() : '';
+      if (normalizedRole !== 'restaurante') {
+        window.location.href = '/Login.html';
+        return;
+      }
+    })();
+
+    // Cargar datos del restaurante y menús
+    async function cargarDatos() {
+      try {
+        console.log('Iniciando carga de datos...');
+        const token = localStorage.getItem('jwtToken');
+
+        if (!token) {
+          console.error('No hay token disponible');
+          return;
+        }
+
+        // Intentar cargar desde el servidor si hay conexión
+        if (RestaurantDB.isOnline()) {
+          try {
+            // Obtener restaurante
+            const restauranteResponse = await fetch('/api/Restaurantes/MiRestaurante', {
+              headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            if (restauranteResponse.ok) {
+              const restaurante = await restauranteResponse.json();
+              console.log('Restaurante cargado:', restaurante);
+
+              // Obtener menú del restaurante (último creado o activo)
+              const menuResponse = await fetch('/api/Productos/MenuPorRestaurante', {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ idRestaurante: restaurante.idRestaurante })
+              });
+
+              if (menuResponse.ok) {
+                menuActual = await menuResponse.json();
+                console.log('Menú recibido:', menuActual);
+
+                if (menuActual && menuActual.idMenu) {
+                  console.log('Cargando categorías para el menú ID:', menuActual.idMenu);
+                  await cargarCategorias(menuActual.idMenu);
+                  return;
+                }
+              }
+            }
+          } catch (networkError) {
+            console.warn('Error de red, usando datos de IndexedDB:', networkError);
+            // Continuar con la lógica offline
+          }
+        }
+
+        // OFFLINE o error del servidor: intentar cargar desde IndexedDB
+        console.log('Intentando cargar desde IndexedDB (offline mode)...');
+        const todasLasCategorias = await RestaurantDB.getAllCategorias();
+
+        if (todasLasCategorias && todasLasCategorias.length > 0) {
+          // Usar el idMenu de la primera categoría encontrada
+          const primerMenuId = todasLasCategorias[0].idMenu;
+          menuActual = { idMenu: primerMenuId };
+          console.log('Menú encontrado en IndexedDB, idMenu:', primerMenuId);
+          await cargarCategorias(primerMenuId);
+        } else {
+          alert('Sin conexión y no hay datos almacenados. Por favor, conecta a internet primero.');
+          window.location.href = '/Client/Index.html';
+        }
+      } catch (error) {
+        console.error('Error en cargarDatos:', error);
+        // Intentar usar datos de IndexedDB como último recurso
+        try {
+          const todasLasCategorias = await RestaurantDB.getAllCategorias();
+          if (todasLasCategorias && todasLasCategorias.length > 0) {
+            const primerMenuId = todasLasCategorias[0].idMenu;
+            categoriasData = todasLasCategorias.filter(c => c.idMenu === primerMenuId);
+            menuActual = { idMenu: primerMenuId };
+            renderizarCategorias();
+          } else {
+            alert('Error al cargar los datos: ' + error.message);
+          }
+        } catch (dbError) {
+          alert('Error al cargar los datos: ' + error.message);
+        }
+      }
+    }
+
+    // Cargar categorías de un menú (Cache-First Strategy)
+    async function cargarCategorias(idMenu) {
+      try {
+        console.log('Cargando categorías para el menú:', idMenu);
+
+        // CACHE FIRST: Primero cargar desde IndexedDB (caché local)
+        let categoriasFromDB = await RestaurantDB.getCategoriasByMenu(idMenu);
+
+        if (categoriasFromDB && categoriasFromDB.length > 0) {
+          categoriasData = categoriasFromDB;
+          console.log('Categorías cargadas desde IndexedDB (Cache-First):', categoriasData);
+          renderizarCategorias();
+        } else {
+          // Si no hay datos en caché y no hay conexión, mostrar mensaje
+          if (!RestaurantDB.isOnline()) {
+            alert('Sin conexión. No hay categorías almacenadas.');
+            return;
+          }
+        }
+
+        // Si hay conexión, actualizar desde el servidor en segundo plano (Network Update)
+        if (RestaurantDB.isOnline()) {
+          try {
+            const token = localStorage.getItem('jwtToken');
+
+            if (!token) {
+              console.error('No hay token disponible');
+              return;
+            }
+
+            const response = await fetch('/api/Productos/Categorias', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+              },
+              body: JSON.stringify({ idMenu: idMenu })
+            });
+
+            console.log('Respuesta de categorías:', response.status, response.statusText);
+
+            if (response.ok) {
+              const categoriasFromServer = await response.json();
+              console.log('Categorías recibidas de la API:', categoriasFromServer);
+              console.log('Número de categorías:', categoriasFromServer.length);
+
+              // Actualizar IndexedDB con los datos del servidor
+              await RestaurantDB.saveCategorias(categoriasFromServer);
+
+              // Solo actualizar la UI si los datos cambiaron
+              const categoriasChanged = JSON.stringify(categoriasData) !== JSON.stringify(categoriasFromServer);
+              if (categoriasChanged) {
+                categoriasData = categoriasFromServer;
+                renderizarCategorias();
+                console.log('Categorías actualizadas desde el servidor');
+              }
+            } else {
+              const errorData = await response.json().catch(() => ({ mensaje: 'Error al parsear respuesta' }));
+              console.error('Error al cargar categorías:', errorData);
+              // Si falla y no hay datos en caché, mostrar error
+              if (!categoriasFromDB || categoriasFromDB.length === 0) {
+                alert('Error al cargar las categorías: ' + (errorData.mensaje || 'Error desconocido'));
+              }
+            }
+          } catch (networkError) {
+            console.warn('No se pudo actualizar categorías desde el servidor, usando caché:', networkError);
+            // Si falla la actualización, seguir usando los datos del caché
+          }
+        }
+      } catch (error) {
+        console.error('Error en cargarCategorias:', error);
+        if (!categoriasData || categoriasData.length === 0) {
+          alert('Error al cargar las categorías: ' + error.message);
+        }
+      }
+    }
+
+    // Renderizar categorías en el select
+    function renderizarCategorias() {
+      console.log('Iniciando renderizado de categorías...');
+      const select = document.getElementById('categoriaSelect');
+      if (!select) {
+        console.error('No se encontró el elemento categoriaSelect');
+        return;
+      }
+
+      console.log('Elemento select encontrado, limpiando opciones...');
+      select.innerHTML = '<option value="">Selecciona una categoría</option>';
+
+      if (!categoriasData || categoriasData.length === 0) {
+        console.warn('No hay categorías para mostrar. categoriasData:', categoriasData);
+        const option = document.createElement('option');
+        option.value = '';
+        option.textContent = 'No hay categorías disponibles';
+        option.disabled = true;
+        select.appendChild(option);
+        return;
+      }
+
+      console.log('Renderizando', categoriasData.length, 'categorías');
+      categoriasData.forEach((categoria, index) => {
+        console.log(`Agregando categoría ${index + 1}:`, categoria);
+        const option = document.createElement('option');
+        option.value = categoria.idCategoria;
+        option.textContent = categoria.nombreCategoria;
+        select.appendChild(option);
+        console.log('✓ Categoría agregada al select:', categoria.nombreCategoria, 'ID:', categoria.idCategoria);
+      });
+
+      console.log('✓ Renderizado completado. Total de opciones en select:', select.options.length);
+      console.log('Opciones finales:', Array.from(select.options).map(opt => ({ value: opt.value, text: opt.textContent })));
+    }
+
+    // Agregar producto
+    async function agregarProducto() {
+      const nombre = document.getElementById('nombreProducto').value.trim();
+      const descripcion = document.getElementById('descripcionProducto').value.trim();
+      const idCategoria = document.getElementById('categoriaSelect').value;
+      const precio = parseFloat(document.getElementById('precioProducto').value);
+      const imagenUrl = document.getElementById('imagenUrlProducto').value.trim();
+
+      // Validaciones
+      if (!nombre) {
+        alert('El nombre del producto es requerido');
+        return;
+      }
+      if (!descripcion) {
+        alert('La descripción es requerida');
+        return;
+      }
+      if (!idCategoria) {
+        alert('Debes seleccionar una categoría');
+        return;
+      }
+      if (!precio || precio <= 0) {
+        alert('El precio debe ser mayor que 0');
+        return;
+      }
+      if (!imagenUrl) {
+        alert('La URL de la imagen es requerida');
+        return;
+      }
+
+      const productoData = {
+        idCategoria: parseInt(idCategoria),
+        nombreProducto: nombre,
+        descripcion: descripcion,
+        precio: precio,
+        imagenUrl: imagenUrl
+      };
+
+      // Generar un ID temporal para el producto (usando timestamp negativo para evitar conflictos)
+      const tempId = -Date.now();
+
+      try {
+        // Guardar en IndexedDB primero
+        await RestaurantDB.saveProducto({
+          ...productoData,
+          idProducto: tempId
+        });
+
+        // Si hay conexión, intentar agregar al servidor
+        if (RestaurantDB.isOnline()) {
+          const token = localStorage.getItem('jwtToken');
+          const response = await fetch('/api/Productos/AgregarProducto', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify(productoData)
+          });
+
+          if (response.ok) {
+            const result = await response.json();
+            // Actualizar el producto en IndexedDB con el ID real del servidor
+            if (result.idProducto) {
+              await RestaurantDB.deleteProducto(tempId);
+              await RestaurantDB.saveProducto({
+                ...productoData,
+                idProducto: result.idProducto
+              });
+            }
+            alert('Producto agregado exitosamente');
+            window.location.href = '/Client/GestionarProductos.html';
+          } else {
+            // Agregar a cola de sincronización si falla (con el ID temporal)
+            await RestaurantDB.addToSyncQueue('producto', { ...productoData, tempId: tempId }, 'create');
+            alert('Producto guardado localmente. Se sincronizará cuando haya conexión.');
+            window.location.href = '/Client/GestionarProductos.html';
+          }
+        } else {
+          // Sin conexión: agregar a cola de sincronización (con el ID temporal)
+          await RestaurantDB.addToSyncQueue('producto', { ...productoData, tempId: tempId }, 'create');
+          alert('Producto guardado localmente. Se sincronizará cuando haya conexión.');
+          window.location.href = '/Client/GestionarProductos.html';
+        }
+      } catch (error) {
+        // Si el error es de red (fetch fallido), guardar para sincronizar después
+        if (error.name === 'TypeError' || error.message.includes('fetch')) {
+          console.warn('⚠️ Fallo de red detectado. Guardando localmente para sincronizar...', error.message);
+          try {
+            await RestaurantDB.addToSyncQueue('producto', { ...productoData, tempId: tempId }, 'create');
+
+            alert('Sin conexión. Producto guardado localmente para sincronizar.');
+            window.location.href = '/Client/GestionarProductos.html';
+            return;
+          } catch (queueError) {
+            console.error('Error al guardar en cola:', queueError);
+          }
+        }
+
+        console.error('Error al agregar producto:', error);
+        alert('Error al agregar el producto: ' + error.message);
+      }
+    }
+
+    // Event listener para el botón
+    document.getElementById('btnAgregarProducto').addEventListener('click', agregarProducto);
+
+    /* ============== MENÚ DE USUARIO (CERRAR SESIÓN) ============== */
+
+    const userIcon = document.getElementById("userIcon");
+    const userMenu = document.getElementById("userMenu");
+
+    userIcon.addEventListener("click", (e) => {
+      e.stopPropagation();
+      userMenu.style.display = userMenu.style.display === "block" ? "none" : "block";
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!userMenu.contains(e.target) && e.target !== userIcon) {
+        userMenu.style.display = "none";
+      }
+    });
+
+    // Cargar datos al iniciar cuando el DOM esté listo
+    (function () {
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+          console.log('DOM cargado completamente, iniciando carga de datos...');
+          cargarDatos();
+        });
+      } else {
+        console.log('DOM ya está listo, iniciando carga de datos...');
+        cargarDatos();
+      }
+    })();
+  </script>
+
+
+
+
+
+</body>
+
+</html>

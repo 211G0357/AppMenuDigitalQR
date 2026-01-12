@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Solicita tu registro en MenuApp" />
+  <meta name="theme-color" content="#F7971E" />
+  <title>Solicitar Registro - MenuApp</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/Images/icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+
+  <style>
+      body {
+          margin: 0;
+          font-family: Arial, sans-serif;
+          background: #fff;
+          background-image: url('/Images/Background.png');
+          background-size: cover;
+          background-position: center;
+      }
+  
+    .header {
+      position: relative;
+      background: linear-gradient(90deg, #F7971E 0%, #FFD200 100%);
+      color: white;
+      text-align: center;
+      padding: 25px 0;
+      font-size: 32px;
+      letter-spacing: 1px;
+      height: 50px;
+      overflow: visible;
+    }
+  
+    .logo-header {
+      position: absolute;
+      top: 80%;
+      left: 50%;
+      transform: translate(-50%, -60%);
+      height: 300px;
+    }
+  
+    .header small {
+      margin-top: 40px;
+      display: block;
+      font-size: 12px;
+    }
+  
+    /* CARD */
+    .card {
+      width: 450px;
+      margin: 60px auto;
+      background: white;
+      padding: 40px 55px; 
+      border-radius: 12px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+    }
+  
+    h2 {
+      margin: 0 0 4px 0;
+      font-size: 22px;
+    }
+  
+    .subtitle {
+      color: #777;
+      font-size: 14px;
+      margin-bottom: 25px;
+    }
+  
+    /* Tabs */
+    .tabs {
+  background-color: #e3e3e3;
+  border-radius: 30px;
+  display: flex;
+  padding: 5px;                  
+  margin: 30px 0;
+}
+
+.tab {
+  flex: 1;
+  padding: 12px 0;
+  border-radius: 25px;
+  border: none;
+  cursor: pointer;
+  font-weight: bold;
+  background: white;
+}
+
+.tab.active {
+  background: black;           
+  color: white;
+}
+
+  
+    .tab.active {
+      background: black;
+      color: white;
+    }
+  
+    /* INPUTS */
+    .label {
+      font-size: 14px;
+      margin-bottom: 6px;
+      display: block;
+    }
+  
+    .input {
+      width: 100%;
+      padding: 14px;
+      border-radius: 6px;
+      border: 1px solid #ddd;
+      background: #f5f2f2;
+      margin-bottom: 25px; 
+    }
+  
+    .forgot {
+      text-align: right;
+      font-size: 12px;
+      color: #0099ff;
+      cursor: pointer;
+      margin-top: -10px;
+      margin-bottom: 30px; /
+    }
+  
+    /* BOTÓN */
+    .btn-submit {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      background: black;
+      color: white;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-bottom: 25px; 
+    }
+  
+    .error {
+      margin-top: 10px;
+      font-size: 15px;
+      font-style: bold;
+      text-align: center;
+    }
+  </style>
+  
+</head>
+<body>
+
+  <div class="header">
+    <img class="logo-header" src="/Images/MenuApp-LogoWhite.png">
+    <small>Acceso para administradores y dueños de restaurantes</small>
+  </div>
+
+  <div class="card">
+    <h2>MenuApp</h2>
+    <div class="subtitle">Inicia sesión o solicita tu registro</div>
+
+    <div class="tabs">
+      <button class="tab" onclick="location.href='Login.html'">Iniciar sesión</button>
+      <button class="tab active">Solicitar Registro</button>
+    </div>
+
+    <label class="label">Nombre del Restaurante</label>
+    <input class="input" id="nombreRestaurante" required>
+
+    <label class="label">Numero de Telefono</label>
+    <input class="input" type="tel" id="telefono" required>
+
+    <label class="label">Email</label>
+    <input class="input" type="email" id="email" required>
+
+
+
+    <button class="btn-submit" onclick="solicitarRegistro()">Solicitar Registro
+    </button>
+
+    <div class="error" id="mensaje">Una vez sea aceptada tu solicitud, <br>
+    recibiras un correo con tus credenciales para acceder</div>
+  </div>
+
+<script>
+async function solicitarRegistro() {
+  const nombreRestaurante = document.getElementById('nombreRestaurante').value.trim();
+  const telefono = document.getElementById('telefono').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const mensajeDiv = document.getElementById('mensaje');
+
+  if (!nombreRestaurante || !telefono || !email) {
+    mensajeDiv.textContent = 'Por favor, completa todos los campos';
+    mensajeDiv.style.color = 'red';
+    return;
+  }
+
+  try {
+    const response = await fetch('/api/Solicitudes/SolicitarRegistro', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        nombreRestaurante: nombreRestaurante,
+        correoElectronico: email,
+        telefono: telefono
+      })
+    });
+
+    const data = await response.json();
+
+    if (response.ok) {
+      mensajeDiv.textContent = '✓ Solicitud enviada correctamente. El administrador la revisará pronto.';
+      mensajeDiv.style.color = 'green';
+      document.getElementById('nombreRestaurante').value = '';
+      document.getElementById('telefono').value = '';
+      document.getElementById('email').value = '';
+    } else {
+      mensajeDiv.textContent = '✗ ' + (data.mensaje || 'Error al enviar la solicitud');
+      mensajeDiv.style.color = 'red';
+    }
+  } catch (error) {
+    mensajeDiv.textContent = '✗ Error de conexión. Por favor, intenta nuevamente.';
+    mensajeDiv.style.color = 'red';
+    console.error('Error:', error);
+  }
+}
+</script>
+
+</body>
+</html>

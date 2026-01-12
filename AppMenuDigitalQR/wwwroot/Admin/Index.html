@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel – MenuApp</title>
+    <link rel="stylesheet" href="Style.css">
+</head>
+
+<body>
+
+    <div class="header">
+        <div class="header-left">
+            <img class="logo-header" src="/Images/MenuApp-LogoWhite.png">
+            <small>Panel de Administración</small>
+        </div>
+
+        <div class="header-right">
+            <button onclick="location.href='request.html'" class="btn-request">Solicitudes de registro</button>
+
+            <div class="icons">
+                <span id="notifBadge" class="notif-badge">0</span>
+
+                <img src="/Images/Notification.png" class="icon" id="notifIcon">
+
+                <img src="/Images/User.png" class="icon" id="userIcon">
+                <span>Admin</span>
+
+                <!-- CERRAR SESIÓN) -->
+                <div id="userMenu" class="user-menu">
+                    <div class="user-menu-item" onclick="location.href='/Login.html'">
+                        <img src="/Images/logout.png">
+                        <span>Cerrar sesión</span>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+
+    <div class="main">
+        <input type="text" class="search-box" id="searchBox" placeholder="Buscar restaurantes">
+
+        <div class="cards-container" id="restaurantesContainer">
+            <!-- Los restaurantes se cargarán dinámicamente -->
+        </div>
+    </div>
+
+
+    <!-- ========== MODAL ========== -->
+    <div id="modal" class="modal-backdrop" onclick="if(event.target === this) closeModal();">
+        <div class="modal-box">
+            <h3 id="modalText">¿Estás seguro de eliminar este restaurante?</h3>
+            <p style="color: #aaa; font-size: 14px; margin-top: 10px;">Esta acción no se puede deshacer.</p>
+            <div class="modal-buttons">
+                <button class="btn-modal-accept" id="btnConfirmarEliminar">✔ Aceptar</button>
+                <button class="btn-modal-cancel" onclick="closeModal()">✖ Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ========== CONTENEDOR DE NOTIFICACIONES ========== -->
+    <div id="notifications" class="notifications-container"></div>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/@microsoft/signalr@8.0.0/dist/browser/signalr.min.js"></script>
+    <script src="/js/jwt-helper.js"></script>
+    <script src="/Admin/script.js"></script>
+    <script>
+        let restaurantesData = [];
+        let restauranteAEliminar = null;
+
+        // Verificar autenticación
+        (function() {
+            const token = localStorage.getItem('jwtToken');
+            if (!token || isTokenExpired(token)) {
+                localStorage.removeItem('jwtToken');
+                window.location.href = '/Login.html';
+                return;
+            }
+            const role = getUserRole(token);
+            const normalizedRole = role ? role.toLowerCase().trim() : '';
+            if (normalizedRole !== 'administrador' && normalizedRole !== 'admin') {
+                window.location.href = '/Login.html';
+                return;
+            }
+        })();
+
+        // Cargar restaurantes
+        async function cargarRestaurantes() {
+            try {
+                const token = localStorage.getItem('jwtToken');
+                const response = await fetch('/api/Admin/Restaurantes', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (response.ok) {
+                    restaurantesData = await response.json();
+                    renderizarRestaurantes(restaurantesData);
+                } else {
+                    console.error('Error al cargar restaurantes');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        // Renderizar restaurantes
+        function renderizarRestaurantes(restaurantes) {
+            const container = document.getElementById('restaurantesContainer');
+            container.innerHTML = '';
+
+            if (restaurantes.length === 0) {
+                container.innerHTML = '<p style="text-align: center; padding: 40px;">No hay restaurantes registrados</p>';
+                return;
+            }
+
+            restaurantes.forEach(restaurante => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                
+                // Usar imagen de perfil del usuario si existe, sino usar imagen por defecto
+                // ASP.NET Core serializa a camelCase, así que 'Usuario' se convierte en 'usuario'
+                const usuario = restaurante.usuario || restaurante.Usuario; // Manejo de ambos casos por si acaso
+                const imagenPerfil = (usuario && usuario.imagenPerfil && usuario.imagenPerfil.trim() !== '') 
+                    ? usuario.imagenPerfil 
+                    : '/Images/icon.png';
+                
+                const nombreRestaurante = restaurante.nombreRestaurante || 'Sin nombre';
+                const nombreEscapado = nombreRestaurante.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+                
+                card.innerHTML = `
+                    <img src="${imagenPerfil}" onerror="this.src='/Images/icon.png'; this.onerror=null;" style="object-fit: cover; width: 100%; height: 150px;">
+                    <div class="card-body">
+                        <div class="card-title">${nombreRestaurante}</div>
+                        <div class="card-desc">${restaurante.direccion || 'Sin dirección'} | ${restaurante.telefono || 'Sin teléfono'}</div>
+                        <div class="card-buttons">
+                            <img src="/Images/groupdelete.png" class="icon-btn delete-btn" data-id="${restaurante.idRestaurante}" data-nombre="${nombreEscapado}" title="Eliminar restaurante">
+                            <img src="/Images/groupeye.png" class="icon-btn" onclick="verMenu(${restaurante.idRestaurante})" title="Ver menú">
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            // Agregar event listeners a los botones de eliminar
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const idRestaurante = e.target.getAttribute('data-id');
+                    const nombreRestaurante = e.target.getAttribute('data-nombre');
+                    // Decodificar los caracteres especiales
+                    const nombreDecodificado = nombreRestaurante.replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+                    abrirModalEliminar(idRestaurante, nombreDecodificado);
+                });
+            });
+        }
+
+        // Función para ver menú
+        function verMenu(idRestaurante) {
+            sessionStorage.setItem('idRestauranteSeleccionado', idRestaurante);
+            window.location.href = '/Admin/MenuRestaurantes.html';
+        }
+
+        // Abrir modal de eliminación
+        function abrirModalEliminar(idRestaurante, nombreRestaurante) {
+            restauranteAEliminar = idRestaurante;
+            const modalText = document.getElementById('modalText');
+            const nombreMostrar = nombreRestaurante || 'este restaurante';
+            modalText.textContent = `¿Estás seguro de eliminar el restaurante "${nombreMostrar}"?`;
+            document.getElementById('modal').style.display = 'flex';
+        }
+
+        // Cerrar modal
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+            restauranteAEliminar = null;
+        }
+
+        // Confirmar eliminación
+        async function confirmarEliminar() {
+            if (!restauranteAEliminar) return;
+
+            try {
+                const token = localStorage.getItem('jwtToken');
+                const response = await fetch('/api/Admin/EliminarRestaurante', {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ idRestaurante: restauranteAEliminar })
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    alert('Restaurante eliminado exitosamente');
+                    closeModal();
+                    restauranteAEliminar = null;
+                    cargarRestaurantes(); // Recargar la lista
+                } else {
+                    // Intentar leer el error como JSON, si falla, leer como texto
+                    let errorMessage = 'No se pudo eliminar el restaurante';
+                    try {
+                        const error = await response.json();
+                        errorMessage = error.mensaje || error.error || errorMessage;
+                        if (error.detalle) {
+                            errorMessage += '\nDetalle: ' + error.detalle;
+                        }
+                    } catch (e) {
+                        // Si no es JSON, intentar leer como texto
+                        try {
+                            const textError = await response.text();
+                            if (textError) {
+                                errorMessage = textError.length > 200 ? textError.substring(0, 200) + '...' : textError;
+                            }
+                        } catch (e2) {
+                            console.error('Error al leer respuesta:', e2);
+                        }
+                    }
+                    alert('Error: ' + errorMessage);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error de conexión al eliminar el restaurante. Por favor, verifica tu conexión e intenta nuevamente.');
+            }
+        }
+
+        // Búsqueda
+        document.getElementById('searchBox').addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            const filtered = restaurantesData.filter(r => 
+                r.nombreRestaurante.toLowerCase().includes(searchTerm) ||
+                (r.direccion && r.direccion.toLowerCase().includes(searchTerm)) ||
+                (r.telefono && r.telefono.includes(searchTerm))
+            );
+            renderizarRestaurantes(filtered);
+        });
+
+        // Event listener para el botón de confirmar
+        document.getElementById('btnConfirmarEliminar').addEventListener('click', confirmarEliminar);
+
+        // Cargar restaurantes al iniciar
+        cargarRestaurantes();
+    </script>
+
+
+</body>
+</html>

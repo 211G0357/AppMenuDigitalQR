@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel – MenuApp</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-image: url("/Images/Background.png");
+        }
+
+        .header {
+            width: 100%;
+            background: linear-gradient(90deg, #F7971E 0%, #FFD200 100%);
+            color: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        .header-left {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo-header {
+            position: absolute;
+            top: 50%;
+            left: -35px;
+            transform: translateY(-50%);
+            height: 200px;
+            margin: 0;
+        }
+
+        .header small {
+            font-size: 12px;
+            margin-top: 30px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .btn-request {
+            background: white;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .icons {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: white;
+            font-size: 14px;
+            position: relative;
+        }
+
+        .icon {
+            width: 22px;
+            cursor: pointer;
+        }
+
+        /* -------- CONTADOR NOTIFICACIONES -------- */
+        .notif-badge {
+            position: absolute;
+            top: -8px;
+            right: 86px;
+            background: red;
+            color: white;
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 50%;
+            font-weight: bold;
+            display: none;
+        }
+
+        .search-box {
+            width: 60%;
+            margin: 25px auto;
+            display: block;
+            padding: 12px 18px;
+            border-radius: 20px;
+            border: 1px solid #ddd;
+            font-size: 15px;
+            outline: none;
+            background: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+        }
+
+        .cards-container {
+            display: flex;
+            gap: 25px;
+            padding: 20px 50px;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            width: 270px;
+            height: 350px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+            overflow: hidden;
+        }
+
+            .card img {
+                width: 100%;
+                height: 150px;
+                object-fit: cover;
+            }
+
+        .card-body {
+            padding: 15px;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .card-desc {
+            font-size: 13px;
+            color: #7a7a7a;
+            margin-bottom: 12px;
+        }
+
+        .card-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 90px;
+        }
+
+            .card-buttons img {
+                width: auto;
+                height: 20px;
+                cursor: pointer;
+            }
+
+        .main {
+            min-height: 835px;
+            padding-top: 40px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+        }
+
+
+        /* -------- MODAL -------- */
+        .modal-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+        }
+
+        .modal-box {
+            background: #0f0f0f;
+            padding: 25px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 450px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 0 10px black;
+        }
+
+        .modal-buttons {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .btn-modal-accept {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 6px;
+            background: #00c13b;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .btn-modal-cancel {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 6px;
+            background: #d00000;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+
+        /* -------- NOTIFICACIONES -------- */
+        .notifications-container {
+            position: fixed;
+            top: 90px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            z-index: 1000;
+        }
+
+        .notification {
+            width: 320px;
+            padding: 18px 20px;
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(15px);
+            border-radius: 22px;
+            color: #000;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255,255,255,0.4);
+            opacity: 0;
+            transform: translateY(-25px);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+            .notification.show {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 12px;
+            background: rgba(255,255,255,0.4);
+            border: 1px solid rgba(0,0,0,0.3);
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 12px;
+            backdrop-filter: blur(7px);
+        }
+
+        .inner-bubble {
+            background: rgba(255,255,255,0.3);
+            padding: 15px 20px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .icon-div {
+            width: 40px;
+            height: 40px;
+            background: rgba(255,255,255,0.7);
+            border-radius: 12px;
+        }
+
+        .text {
+            flex: 1;
+        }
+
+        .title {
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .subtitle {
+            color: #555;
+            font-size: 14px;
+            margin-top: 2px;
+        }
+
+        .time {
+            font-size: 14px;
+        }
+
+
+        /* ---------- MENÚ DE USUARIO (CERRAR SESIÓN) ---------- */
+        .user-menu {
+            position: absolute;
+            top: 30px;
+            left: -30px;
+            color: white;
+            width: 180px;
+            padding: 15px 18px;
+            border-radius: 12px;
+            display: none;
+            z-index: 2000;
+            background-color: black;
+        }
+
+        .user-menu-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .user-menu-close {
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .user-menu-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            font-size: 15px;
+            padding: 8px 0;
+        }
+
+            .user-menu-item img {
+                width: 22px;
+            }
+
+        /* ---------- TARJETA AMARILLA ---------- */
+        .welcome-box {
+            width: 90%;
+            max-width: 1100px;
+            margin: 0 auto;
+            background: linear-gradient(90deg, #FFF200, #FF9100);
+            padding: 30px 40px;
+            border-radius: 18px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+        }
+
+            .welcome-box h2 {
+                margin: 0;
+                font-size: 34px;
+                font-weight: 700;
+            }
+
+            .welcome-box p {
+                margin-top: 8px;
+                color: #333;
+                font-size: 16px;
+            }
+
+
+        .section-title {
+            width: 85%;
+            max-width: 1100px;
+            margin: 35px auto 10px auto;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        /* ---------- CARDS ---------- */
+        .action-cards {
+            width: 85%;
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            gap: 25px;
+        }
+
+        .action-card {
+            flex: 1;
+            max-width: 300px;
+            min-width: 250px;
+            background: #ffffff;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            border: 1px solid #dcdcdc;
+            display: flex;
+            flex-direction: column;
+        }
+
+
+        .icon-box {
+            width: 45px;
+            height: 45px;
+            background: #f5f5f5;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+            .icon-box img {
+                width: 22px;
+            }
+
+        .action-card h4 {
+            font-size: 17px;
+            margin: 15px 0 5px 0;
+        }
+
+        .action-card p {
+            font-size: 14px;
+            color: #777;
+            margin-bottom: 25px;
+        }
+
+        .action-card button {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #cfcfcf;
+            background: #fafafa;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .action-card:hover {
+            background-color: black;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <div class="header-left">
+            <img class="logo-header" src="/Images/MenuApp-LogoWhite.png">
+            <small>Gestion de restaurante</small>
+        </div>
+
+        <div class="header-right">
+
+            <div class="icons">
+                <img src="/Images/User.png" class="icon" id="userIcon" style="border-radius: 50%; object-fit: cover; width: 32px; height: 32px;">
+                <span id="nombreRestauranteHeader">Cargando...</span>
+
+                <!-- CERRAR SESIÓN) -->
+                <div id="userMenu" class="user-menu">
+                    <div class="user-menu-item" onclick="cerrarSesion()">
+                        <img src="/Images/Logout.png">
+                        <span>Cerrar sesión</span>
+                    </div>
+                    <div class="user-menu-item" onclick="location='/Client/EditarPerfil.html'">
+                        <img src="/Images/Edit.png">
+                        <span>Editar Perfil</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+
+    <div class="main">
+
+        <!-- TARJETA AMARILLA DE BIENVENIDA -->
+        <div class="welcome-box">
+            <h2>Buenas Dias, <span id="nombreUsuario">! 👋</h2>
+            <p>Qué quieres hacer hoy para tu negocio?</p>
+        </div>
+
+        <!-- TÍTULO DE SECCIÓN -->
+        <h3 class="section-title">Acciones principales</h3>
+
+        <!-- CONTENEDOR DE CARDS -->
+        <div class="action-cards">
+
+            <div class="action-card">
+                <div class="icon-box" style="background-color: #DCFCE5;">
+                    <img src="/Images/+.png">
+                </div>
+                <h4>Gestionar Productos</h4>
+                <p>Añade nuevos productos a tu menú digital, o edítalos</p>
+                <button onclick="location='GestionarProductos.html'">Agregar ahora</button>
+            </div>
+
+            <div class="action-card">
+                <div class="icon-box" style="background-color: #F4E8FC;">
+                    <img src="/Images/iconqrr.png">
+                </div>
+                <h4>Generar Código QR</h4>
+                <p>Mira cómo ven tu menú los clientes que escanean el código QR</p>
+                <button onclick="location='GenerarQR.html'">Ver menú</button>
+            </div>
+
+            <div class="action-card">
+                <div class="icon-box" style="background-color: #DFDFDF;">
+                    <img src="/Images/iconsettings.png">
+                </div>
+                <h4>Configuración</h4>
+                <p>Cambiar configuración de tu perfil</p>
+                <button onclick="location='/Client/EditarPerfil.html'">Configuración</button>
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <script src="/js/jwt-helper.js"></script>
+    <script src="/js/indexeddb.js"></script>
+    <script>
+        // Verificar autenticación y rol al cargar la página
+        (function () {
+            const token = localStorage.getItem('jwtToken');
+
+            // Si no hay token, redirigir al login
+            if (!token) {
+                window.location.href = '/Login.html';
+                return;
+            }
+
+            // Verificar si el token está expirado
+            if (isTokenExpired(token)) {
+                localStorage.removeItem('jwtToken');
+                window.location.href = '/Login.html';
+                return;
+            }
+
+            // Verificar que el usuario sea un restaurante
+            const role = getUserRole(token);
+            const normalizedRole = role ? role.toLowerCase().trim() : '';
+
+            if (normalizedRole !== 'restaurante') {
+                // Si no es restaurante, redirigir según su rol
+                if (normalizedRole === 'administrador' || normalizedRole === 'admin') {
+                    window.location.href = '/Admin/Index.html';
+                } else {
+                    // Si no tiene rol válido, ir al login
+                    localStorage.removeItem('jwtToken');
+                    window.location.href = '/Login.html';
+                }
+                return;
+            }
+
+            // Cargar información del restaurante y perfil del usuario
+            cargarDatosRestaurante(token);
+            cargarPerfilUsuario(token);
+        })();
+
+        // Función para cargar datos del restaurante
+        async function cargarDatosRestaurante(token) {
+            try {
+                const response = await fetch('/api/Restaurantes/MiRestaurante', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (response.ok) {
+                    const restaurante = await response.json();
+                    // Actualizar el nombre del restaurante en el header si existe
+                    const userSpan = document.getElementById('nombreRestauranteHeader');
+                    if (userSpan && restaurante.nombreRestaurante) {
+                        userSpan.textContent = restaurante.nombreRestaurante;
+                    }
+                    // Nombre en el saludo
+                    const saludoNombre = document.getElementById('nombreUsuario');
+                    if (saludoNombre && restaurante.nombreRestaurante) {
+                        saludoNombre.textContent = restaurante.nombreRestaurante + '!';
+                    }
+                }
+            } catch (error) {
+                console.error('Error al cargar datos del restaurante:', error);
+            }
+        }
+
+        // Función para cargar perfil del usuario y mostrar imagen si existe
+        async function cargarPerfilUsuario(token) {
+            try {
+                const response = await fetch('/api/Usuarios/perfil', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (response.ok) {
+                    const usuario = await response.json();
+                    // Si el usuario tiene imagen de perfil, mostrarla en lugar del icono genérico
+                    const userIcon = document.getElementById('userIcon');
+                    if (usuario.imagenPerfil && userIcon) {
+                        userIcon.src = usuario.imagenPerfil;
+                        userIcon.style.borderRadius = '50%';
+                        userIcon.style.objectFit = 'cover';
+                        userIcon.style.width = '32px';
+                        userIcon.style.height = '32px';
+                        userIcon.style.border = '2px solid white';
+                    }
+                }
+            } catch (error) {
+                console.error('Error al cargar perfil del usuario:', error);
+            }
+        }
+
+        /* ============== MENÚ DE USUARIO (CERRAR SESIÓN) ============== */
+
+        const userIcon = document.getElementById("userIcon");
+        const userMenu = document.getElementById("userMenu");
+
+        // Mostrar / ocultar
+        userIcon.addEventListener("click", (e) => {
+            e.stopPropagation();
+            userMenu.style.display = userMenu.style.display === "block" ? "none" : "block";
+        });
+
+        document.addEventListener("click", (e) => {
+            if (!userMenu.contains(e.target) && e.target !== userIcon) {
+                userMenu.style.display = "none";
+            }
+        });
+
+        // Función para cerrar sesión
+        function cerrarSesion() {
+            localStorage.removeItem('jwtToken');
+            window.location.href = '/Login.html';
+        }
+
+    </script>
+
+
+
+
+
+</body>
+</html>

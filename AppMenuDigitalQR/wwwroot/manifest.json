@@ -1,0 +1,43 @@
+﻿{
+  "name": "MenuApp - Menús Digitales",
+  "short_name": "MenuApp",
+  "description": "Plataforma para crear y gestionar menús digitales con códigos QR",
+  "theme_color": "#F7971E",
+  "background_color": "#FFD200",
+  "display": "standalone",
+  "orientation": "portrait",
+  "scope": "/",
+  "start_url": "/Index.html",
+  "icons": [
+    {
+      "src": "/Images/icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/Images/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["food", "business", "productivity"],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "Iniciar Sesión",
+      "short_name": "Login",
+      "description": "Accede a tu cuenta",
+      "url": "/Login.html",
+      "icons": [{ "src": "/Images/icon.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "Registro",
+      "short_name": "Registro",
+      "description": "Solicita tu registro",
+      "url": "/Register.html",
+      "icons": [{ "src": "/Images/icon.png", "sizes": "96x96" }]
+    }
+  ]
+}

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Menú digital del restaurante" />
+<meta name="theme-color" content="#F7971E" />
+<title>Menú</title>
+<link rel="manifest" href="/manifest.json" />
+<link rel="apple-touch-icon" href="/Images/icon.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+
+<style>
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: url('Images/Background.png') no-repeat center center fixed;
+    background-size: cover;
+  }
+
+  /* --- HEADER --- */
+  .header {
+    width: 100%;
+    position: relative;
+  }
+
+  .header img.bg {
+    width: 100%;
+    height: 160px;
+    object-fit: cover;
+  }
+
+  .phone-badge {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #000;
+    color: #fff;
+    padding: 5px 15px;
+    border-radius: 30px;
+    font-size: 14px;
+  }
+
+  /* --- TABS / CATEGORÍAS --- */
+  .tabs {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 15px 0;
+  }
+
+  .tab-btn {
+    padding: 8px 15px;
+    border-radius: 12px;
+    border: 1px solid #ccc;
+    background: white;
+    cursor: pointer;
+    font-weight: bold;
+  }
+
+  .tab-btn:hover {
+    background: #eee;
+  }
+
+  .tab-btn.active {
+    background: #000;
+    color: white;
+    border-color: #000;
+  }
+
+  /* --- PRODUCT GRID --- */
+  .products {
+    width: 90%;
+    margin: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 20px;
+    padding-bottom: 30px;
+  }
+
+  .card {
+    background: white;
+    border-radius: 20px;
+    padding: 15px;
+    text-align: center;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+  }
+
+  .card img {
+    width: 90%;
+    border-radius: 15px;
+  }
+
+  .card p {
+    margin: 5px 0 0;
+    font-size: 14px;
+  }
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <img id="logoRestaurante" src="/Images/LogoPapasGrill.png" class="bg">
+  <div class="phone-badge" id="telefonoRestaurante">📞 Cargando...</div>
+</div>
+
+<!-- TABS -->
+<div class="tabs" id="tabsContainer">
+  <!-- Se llenará dinámicamente -->
+</div>
+
+<!-- PRODUCT GRID -->
+<div class="products" id="productsContainer">
+  <p style="text-align: center; padding: 40px;">Cargando menú...</p>
+</div>
+
+<script>
+let menuData = null;
+let categoriaActual = null;
+
+// Obtener URL QR de los parámetros de la URL
+const urlParams = new URLSearchParams(window.location.search);
+const urlQr = urlParams.get('qr');
+
+if (!urlQr) {
+  document.getElementById('productsContainer').innerHTML = 
+    '<p style="text-align: center; padding: 40px; color: red;">No se proporcionó código QR</p>';
+} else {
+  cargarMenu(urlQr);
+}
+
+async function cargarMenu(urlQr) {
+  try {
+    const response = await fetch(`/api/Public/Menu/${encodeURIComponent(urlQr)}`);
+    const menus = await response.json();
+
+    if (!response.ok || !menus || menus.length === 0) {
+      document.getElementById('productsContainer').innerHTML = 
+        '<p style="text-align: center; padding: 40px; color: red;">No hay menús disponibles</p>';
+      return;
+    }
+
+    menuData = menus[0]; // Tomar el primer menú activo
+    
+    // Actualizar header
+    if (menuData.restaurante) {
+      document.getElementById('telefonoRestaurante').textContent = 
+        menuData.restaurante.telefono ? `📞 ${menuData.restaurante.telefono}` : '📞 Sin teléfono';
+    }
+
+    // Crear tabs de categorías
+    const tabsContainer = document.getElementById('tabsContainer');
+    if (menuData.categorias && menuData.categorias.length > 0) {
+      tabsContainer.innerHTML = menuData.categorias.map((cat, index) => 
+        `<button class="tab-btn ${index === 0 ? 'active' : ''}" onclick="mostrarCategoria(${index})">${cat.nombreCategoria}</button>`
+      ).join('');
+
+      // Mostrar primera categoría por defecto
+      categoriaActual = 0;
+      mostrarCategoria(0);
+    } else {
+      tabsContainer.innerHTML = '<p style="text-align: center; padding: 20px;">No hay categorías disponibles</p>';
+      document.getElementById('productsContainer').innerHTML = 
+        '<p style="text-align: center; padding: 40px;">No hay productos disponibles</p>';
+    }
+  } catch (error) {
+    console.error('Error al cargar el menú:', error);
+    document.getElementById('productsContainer').innerHTML = 
+      '<p style="text-align: center; padding: 40px; color: red;">Error al cargar el menú</p>';
+  }
+}
+
+function mostrarCategoria(index) {
+  categoriaActual = index;
+  
+  // Actualizar tabs activos
+  document.querySelectorAll('.tab-btn').forEach((btn, i) => {
+    btn.classList.toggle('active', i === index);
+  });
+
+  // Mostrar productos de la categoría
+  const categoria = menuData.categorias[index];
+  const productsContainer = document.getElementById('productsContainer');
+
+  if (!categoria.productos || categoria.productos.length === 0) {
+    productsContainer.innerHTML = '<p style="text-align: center; padding: 40px;">No hay productos en esta categoría</p>';
+    return;
+  }
+
+  productsContainer.innerHTML = categoria.productos.map(producto => `
+    <div class="card">
+      ${producto.imagenUrl ? `<img src="${producto.imagenUrl}" onerror="this.src='/Images/burguer.png'">` : '<img src="/Images/burguer.png">'}
+      <p><strong>${producto.nombreProducto}</strong><br>
+      ${producto.descripcion || ''}<br>
+      <strong>$${parseFloat(producto.precio).toFixed(2)}</strong></p>
+    </div>
+  `).join('');
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mensaje Enviado</title>
+
+  <style>
+      body {
+          margin: 0;
+          font-family: Arial, sans-serif;
+          background-image: url('/Images/Background.png');
+          background-size: cover;
+          background-position: center;
+      }
+
+    /* HEADER */
+    .header {
+      position: relative;
+      background: linear-gradient(90deg, #F7971E 0%, #FFD200 100%);
+      color: white;
+      text-align: center;
+      padding: 25px 0;
+      height: 50px;
+    }
+
+    .logo-header {
+      position: absolute;
+      top: 80%;
+      left: 50%;
+      transform: translate(-50%, -60%);
+      height: 300px;
+    }
+
+    .header small {
+      margin-top: 40px;
+      display: block;
+      font-size: 12px;
+    }
+
+    /* CARD */
+    .card {
+      width: 450px;
+      margin: 90px auto 0;
+      background: white;
+      padding: 40px 55px;
+      border-radius: 12px;
+      text-align: center;
+      color: #707070;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+      position: relative;
+    }
+
+
+    .back-icon {
+      position: absolute;
+      top: 25px;
+      left: 25px;
+      width: 28px;
+    }
+
+
+    .main-icon {
+      width: 160px;
+      margin-top: 20px;
+      margin-bottom: 20px;
+    }
+
+    .message {
+      font-size: 20px;
+      color: #7d7d7d;
+      line-height: 1.4;
+    }
+  </style>
+
+</head>
+<body>
+
+  <div class="header">
+    <img class="logo-header" src="/Images/MenuApp-LogoWhite.png">
+    <small>Acceso para administradores y dueños de restaurantes</small>
+  </div>
+
+  <div class="card">
+  
+    <a href="RecoveryPass.html"><img class="back-icon" src="/Images/returnicon.png"></a>
+
+    <img class="main-icon" src="/Images/icon.png">
+
+    <p class="message">
+      ¡Contraseña enviada con exito a<br>tu correo!
+    </p>
+
+  </div>
+
+</body>
+</html>

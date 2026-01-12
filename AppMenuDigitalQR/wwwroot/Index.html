@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Plataforma para crear y gestionar menús digitales con códigos QR" />
+  <meta name="theme-color" content="#F7971E" />
+  <title>MenuApp - Landing</title>
+  
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="/manifest.json" />
+  
+  <!-- Apple Touch Icon -->
+  <link rel="apple-touch-icon" href="/Images/icon.png" />
+  
+  <!-- Meta tags para iOS -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MenuApp" />
+  <style>
+      body {
+          background-image: url('fondo.jpg');
+          background-size: cover;
+          background-position: center;
+          background-repeat: no-repeat;
+          margin: 0;
+          font-family: Arial, sans-serif;
+          background: #ffffff;
+          color: #333;
+          background-image: url(/Images/Background.png);
+      }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 60px;
+      font-size: 18px;
+      font-weight: bold;
+      border: 0.5px solid gray;
+    }
+    .login-btn {
+      background: linear-gradient(90deg, #F7971E 0%, #FFD200 100%);
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      color: white;
+    }
+    .hero {
+      text-align: center;
+      padding: 100px 20px;
+      background: url('pattern.png');
+    }
+    .hero h1 {
+      font-size: 48px;
+      font-weight: bold;
+    }
+    .hero span {
+      color: #ffb000;
+    }
+    .hero p {
+      max-width: 650px;
+      margin: auto;
+      font-size: 16px;
+      color: #666;
+    }
+    .btn-primary {
+      margin-top: 25px;
+      background: linear-gradient(90deg, #F7971E 0%, #FFD200 100%);
+      padding: 12px 30px;
+      border-radius: 8px;
+      cursor: pointer;
+      border: none;
+      font-size: 16px;
+      font-weight: bold;
+      color: white;
+    }
+    .section-title {
+      text-align: center;
+      margin-top: 60px;
+      font-size: 36px;
+      font-weight: bold;
+    }
+    .features {
+  display: flex;
+  justify-content: center;
+  gap: 80px;
+  margin: 70px 0;
+  text-align: center;
+}
+
+.feature {
+  max-width: 250px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.feature img {
+  width: 40px;         
+  height: 40px;         
+  object-fit: contain;  
+  margin-bottom: 15px;
+  background: linear-gradient(90deg, #F7971E 0%, #FFD200 100%);
+}
+
+
+    .feature-title {
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+    .feature p {
+      color: #666;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>MenuApp</div>
+    <button class="login-btn" onclick="location='Login.html'">Iniciar sesión →</button>
+  </header>
+
+  <section class="hero">
+    <h1>Menús Digitales <span>Inteligentes</span></h1>
+    <p>
+      Transforma la experiencia de tus clientes con menús digitales interactivos.
+      Sin aplicaciones que descargar, sin complicaciones. Solo escanea el código QR y disfruta.
+    </p>
+    <button class="btn-primary" onclick="location='Register.html'">Comenzar Gratis →</button>
+  </section>
+
+  <h2 class="section-title">Todo lo que Necesitas</h2>
+  <p style="text-align:center; color:#666; max-width:700px; margin:auto;">
+    Herramientas poderosas para crear, gestionar y optimizar tus menús digitales
+  </p>
+
+  <div class="features">
+    <div class="feature">
+      <img src="/Images/iconqr.png" alt="QR" />
+      <div class="feature-title">Códigos QR Inteligentes</div>
+      <p>Los clientes escanean y acceden directamente al menú digital sin descargas</p>
+    </div>
+
+    <div class="feature">
+      <img src="/Images/iconclouding.png" alt="Update" />
+      <div class="feature-title">Actualizaciones Instantáneas</div>
+      <p>Actualiza tu menú en tiempo real</p>
+    </div>
+
+    <div class="feature">
+      <img src="/Images/iconshield.png" alt="Seguro" />
+      <div class="feature-title">Seguro y Confiable</div>
+      <p>Seguridad de datos en cada clic</p>
+    </div>
+  </div>
+
+  <script src="/pwa-install.js"></script>
+  <script src="/js/jwt-helper.js"></script>
+  <script>
+    // Verificar si hay un token válido y redirigir según el rol
+    (function() {
+      const token = localStorage.getItem('jwtToken');
+      if (token && !isTokenExpired(token)) {
+        const role = getUserRole(token);
+        console.log('Token encontrado en Index.html, rol:', role);
+        if (role) {
+          const normalizedRole = role.toLowerCase().trim();
+          if (normalizedRole === 'restaurante') {
+            console.log('Redirigiendo restaurante a Client/Index.html');
+            window.location.href = 'Client/Index.html';
+            return;
+          } else if (normalizedRole === 'administrador' || normalizedRole === 'admin') {
+            console.log('Redirigiendo administrador a Admin/Index.html');
+            window.location.href = 'Admin/Index.html';
+            return;
+          }
+        }
+      }
+    })();
+
+    // Registrar Service Worker para PWA
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js')
+          .then((registration) => {
+            console.log('Service Worker registrado exitosamente:', registration.scope);
+          })
+          .catch((error) => {
+            console.log('Error al registrar Service Worker:', error);
+          });
+      });
+    }
+  </script>
+</body>
+</html>

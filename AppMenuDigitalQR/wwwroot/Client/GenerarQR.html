@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel – MenuApp</title>
+
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background-image: url("/Images/Background.png");
+    }
+
+  .header {
+    width: 100%;
+    background: linear-gradient(90deg, #F7971E 0%, #FFD200 100%);
+    color: white;
+    padding: 20px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-sizing: border-box;
+    position: relative;
+  }
+
+  .header-left {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .logo-header {
+  position: absolute;
+  top: 50%;
+  left: -35px;      
+  transform: translateY(-50%);  
+  height: 200px;        
+  margin: 0;
+}
+
+  .header small {
+    font-size: 12px;
+    margin-top:30px;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+  }
+
+  .btn-request {
+    background: white;
+    border: none;
+    padding: 8px 18px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  .icons {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    color: white;
+    font-size: 14px;
+    position: relative;
+  }
+
+  .icon {
+    width: 22px;
+    cursor: pointer;
+  }
+
+  /* -------- CONTADOR NOTIFICACIONES -------- */
+  .notif-badge {
+    position: absolute;
+    top: -8px;
+    right: 86px;
+    background: red;
+    color: white;
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 50%;
+    font-weight: bold;
+    display: none;
+  }
+
+  .search-box {
+    width: 60%;
+    margin: 25px auto;
+    display: block;
+    padding: 12px 18px;
+    border-radius: 20px;
+    border: 1px solid #ddd;
+    font-size: 15px;
+    outline: none;
+    background: white;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+  }
+
+  .cards-container {
+    display: flex;
+    gap: 25px;
+    padding: 20px 50px;
+    flex-wrap: wrap;
+  }
+
+  .card {
+    width: 270px;
+    height: 350px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+    overflow: hidden;
+  }
+
+  .card img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+  }
+
+  .card-body {
+    padding: 15px;
+  }
+
+  .card-title {
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 5px;
+  }
+
+  .card-desc {
+    font-size: 13px;
+    color: #7a7a7a;
+    margin-bottom: 12px;
+  }
+
+  .card-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 90px;
+  }
+
+  .card-buttons img {
+    width: auto;
+    height: 20px;
+    cursor: pointer;
+  }
+
+  .main {
+    min-height: 835px;
+    padding-top: 40px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+  }
+
+
+  /* -------- MODAL -------- */
+  .modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.7);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 999;
+  }
+
+  .modal-box {
+    background: #0f0f0f;
+    padding: 25px;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 450px;
+    text-align: center;
+    color: white;
+    box-shadow: 0 0 10px black;
+  }
+
+  .modal-buttons {
+    margin-top: 20px;
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+  }
+
+  .btn-modal-accept {
+    padding: 8px 20px;
+    border: none;
+    border-radius: 6px;
+    background: #00c13b;
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+  }
+
+  .btn-modal-cancel {
+    padding: 8px 20px;
+    border: none;
+    border-radius: 6px;
+    background: #d00000;
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+  }
+
+
+  /* -------- NOTIFICACIONES -------- */
+  .notifications-container {
+    position: fixed;
+    top: 90px;
+    right: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    z-index: 1000;
+  }
+
+  .notification {
+    width: 320px;
+    padding: 18px 20px;
+    background: rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(15px);
+    border-radius: 22px;
+    color: #000;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255,255,255,0.4);
+    opacity: 0;
+    transform: translateY(-25px);
+    transition: all 0.3s ease;
+    position: relative;
+  }
+
+  .notification.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .close-btn {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    background: rgba(255,255,255,0.4);
+    border: 1px solid rgba(0,0,0,0.3);
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 20px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 12px;
+    backdrop-filter: blur(7px);
+  }
+
+  .inner-bubble {
+    background: rgba(255,255,255,0.3);
+    padding: 15px 20px;
+    border-radius: 30px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+
+  .icon-div {
+    width: 40px;
+    height: 40px;
+    background: rgba(255,255,255,0.7);
+    border-radius: 12px;
+  }
+
+  .text {
+    flex: 1;
+  }
+
+  .title {
+    font-weight: bold;
+    font-size: 16px;
+  }
+
+  .subtitle {
+    color: #555;
+    font-size: 14px;
+    margin-top: 2px;
+  }
+
+  .time {
+    font-size: 14px;
+  }
+
+
+  /* ---------- MENÚ DE USUARIO (CERRAR SESIÓN) ---------- */
+  .user-menu {
+    position: absolute;
+    top: 30px;
+    left: -30px;
+    color: white;
+    width: 180px;
+    padding: 15px 18px;
+    border-radius: 12px;
+    display: none;
+    z-index: 2000;
+    background-color: black;
+  }
+
+  .user-menu-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .user-menu-close {
+    cursor: pointer;
+    font-size: 18px;
+    font-weight: bold;
+  }
+
+  .user-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    font-size: 15px;
+    padding: 8px 0;
+  }
+
+  .user-menu-item img {
+    width: 22px;
+  }
+
+/* ---------- TARJETA AMARILLA ---------- */
+.welcome-box {
+  width: 90%;
+  max-width: 1100px;
+  margin: 0 auto;
+  background: linear-gradient(90deg, #FFF200, #FF9100);
+  padding: 30px 40px;
+  border-radius: 18px;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+}
+
+.welcome-box h2 {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 700;
+}
+
+.welcome-box p {
+  margin-top: 8px;
+  color: #333;
+  font-size: 16px;
+}
+
+
+.section-title {
+  width: 85%;
+  max-width: 1100px;
+  margin: 35px auto 10px auto;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+/* ---------- CARDS ---------- */
+.action-cards {
+  width: 85%;
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;  
+  gap: 25px;
+}
+
+.action-card {
+  flex: 1;                
+  max-width: 300px;        
+  min-width: 250px;        
+  background: #ffffff;
+  border-radius: 15px;
+  padding: 25px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  border: 1px solid #dcdcdc;
+  display: flex;
+  flex-direction: column;
+}
+
+
+.icon-box {
+  width: 45px;
+  height: 45px;
+  background: #f5f5f5;
+  border-radius: 12px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.icon-box img {
+  width: 22px;
+}
+
+.action-card h4 {
+  font-size: 17px;
+  margin: 15px 0 5px 0;
+}
+
+.action-card p {
+  font-size: 14px;
+  color: #777;
+  margin-bottom: 25px;
+}
+
+.action-card button {
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #cfcfcf;
+  background: #fafafa;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.action-card:hover{
+background-color: black;
+color: white;
+}
+
+/* CONTENEDOR GENERAL */
+.qr-container {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  padding-top: 30px;
+}
+
+
+.back-arrow {
+  position: absolute;
+  top: 140px;
+  left: 40px;
+  cursor: pointer;
+}
+.back-arrow img {
+  width: 48px;
+}
+
+/* TARJETA PRINCIPAL */
+.qr-card {
+  width: 90%;
+  max-width: 1200px;
+  min-height: 600px;
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.18);
+  padding: 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+/* IZQUIERDA */
+.qr-left {
+  width: 50%;
+}
+.qr-left h2 {
+  margin: 0;
+  font-size: 28px;
+}
+.qr-left p {
+  margin-top: 8px;
+  color: #444;
+  font-size: 15px;
+}
+
+.qr-image {
+  width: 260px;
+  margin-top: 20px;
+}
+
+.qr-actions-title {
+  margin-top: 25px;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.qr-actions-sub {
+  margin: 5px 0 15px 0;
+  color: #777;
+  font-size: 14px;
+}
+
+/* BOTONES */
+.qr-btn {
+  width: 260px;
+  padding: 12px;
+  border-radius: 10px;
+  border: none;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-bottom: 12px;
+}
+
+.qr-btn.black {
+  background: #000;
+  color: white;
+}
+
+.qr-btn.gray {
+  background: #dcdcdc;
+  color: #444;
+}
+
+/* DERECHA: MOCKUP */
+.phone-frame {
+  position: relative;
+  width: 380px;         
+  height: 800px;       
+}
+
+.phone-menu {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Pantalla interior del iPhone */
+.phone-view {
+  position: absolute;
+  top: 45px;             
+  left: 22px;          
+  width: 335px;         
+  height: 710px;        
+  border: none;
+  border-radius: 35px;  
+  overflow-y: scroll;
+  overflow-x: hidden; 
+}
+
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <img class="logo-header" src="/Images/MenuApp-LogoWhite.png">
+    <small>Gestion de restaurante</small>
+  </div>
+
+  <div class="header-right">
+
+    <div class="icons">
+      <img src="/Images/User.png" class="icon" id="userIcon">
+      <span>Adrian</span>
+
+      <!-- CERRAR SESIÓN) -->
+      <div id="userMenu" class="user-menu">
+        <div class="user-menu-item" onclick="location='/Admin/Login.html'">
+          <img src="/Images/logout.png">
+          <span>Cerrar sesión</span>
+        </div>
+        <div class="user-menu-item" onclick="location='/Client/EditarPerfil.html'">
+            <img src="/Images/Edit.png">
+            <span>Editar Perfil</span>
+          </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<div class="main">
+
+    <div class="qr-container">
+  
+        <div class="back-arrow" onclick="location='Index.html'">
+          <img src="Images/returnicon.png">
+        </div>
+      
+        <!-- Caja principal -->
+        <div class="qr-card">
+      
+          <!-- IZQUIERDA: QR -->
+          <div class="qr-left">
+            <h2>Código QR del Restaurante</h2>
+            <p>Comparte este código QR con tus clientes para que accedan a tu menú digital</p>
+      
+            <div id="qrContainer">
+              <img class="qr-image" src="/Images/Qr.png" id="qrImage">
+            </div>
+      
+            <div class="qr-actions-title">URL del Menú</div>
+            <p class="qr-actions-sub" id="urlQr" style="word-break: break-all; margin: 10px 0; padding: 10px; background: #f5f5f5; border-radius: 6px;">Cargando...</p>
+      
+            <div class="qr-actions-title">Acciones</div>
+            <p class="qr-actions-sub">Descarga o comparte tu código QR</p>
+      
+            <button class="qr-btn black" onclick="descargarQR()">
+               Descargar QR (PNG)
+            </button>
+      
+            <button class="qr-btn gray" onclick="compartirQR()">
+               Compartir QR
+            </button>
+          </div>
+      
+          <!-- DERECHA: MOCKUP DEL MENÚ EN CELULAR -->
+          <div class="qr-right">
+            <div class="phone-frame">
+                 <iframe class="phone-view" id="menuPreview" src=""></iframe>
+              <img class="phone-menu" src="/Images/apple-iphone-14-max-2022-medium 1.png">
+            </div>
+          </div>
+          
+      
+        </div>
+      </div>
+      
+  
+  </div>
+  
+
+
+<script src="/js/jwt-helper.js"></script>
+<script>
+let urlQrActual = null;
+let token = localStorage.getItem('jwtToken');
+
+/* ============== MENÚ DE USUARIO (CERRAR SESIÓN) ============== */
+const userIcon = document.getElementById("userIcon");
+const userMenu = document.getElementById("userMenu");
+
+userIcon.addEventListener("click", (e) => {
+  e.stopPropagation(); 
+  userMenu.style.display = userMenu.style.display === "block" ? "none" : "block";
+});
+
+document.addEventListener("click", (e) => {
+  if (!userMenu.contains(e.target) && e.target !== userIcon) {
+    userMenu.style.display = "none";
+  }
+});
+
+/* ============== CARGAR DATOS DEL RESTAURANTE ============== */
+async function cargarRestaurante() {
+  // Verificar autenticación
+  const rawToken = localStorage.getItem('jwtToken');
+  if (!rawToken || isTokenExpired(rawToken)) {
+    localStorage.removeItem('jwtToken');
+    document.getElementById('urlQr').textContent = 'Sesión expirada. Por favor, inicia sesión nuevamente.';
+    window.location.href = '/Login.html';
+    return;
+  }
+  token = rawToken;
+
+  try {
+    const response = await fetch('/api/Restaurantes/MiRestaurante', {
+      headers: {
+        'Authorization': `Bearer ${token}`
+      }
+    });
+
+    if (!response.ok) {
+      if (response.status === 401) {
+        document.getElementById('urlQr').textContent = 'Sesión expirada. Por favor, inicia sesión nuevamente.';
+        return;
+      }
+      throw new Error('Error al obtener restaurante');
+    }
+
+    const restaurante = await response.json();
+    
+    if (!restaurante.urlQr) {
+      document.getElementById('urlQr').textContent = 'No se ha generado un código QR para tu restaurante';
+      return;
+    }
+
+    urlQrActual = restaurante.urlQr;
+    const urlCompleta = `${window.location.origin}/api/Public/Menu/${restaurante.urlQr}`;
+    document.getElementById('urlQr').textContent = urlCompleta;
+
+    // Generar QR usando una librería o servicio externo
+    generarQRCode(urlCompleta);
+
+    // Actualizar iframe con preview del menú
+    const menuPreview = document.getElementById('menuPreview');
+    menuPreview.src = `/Owner/Index.html?qr=${encodeURIComponent(restaurante.urlQr)}`;
+  } catch (error) {
+    console.error('Error:', error);
+    document.getElementById('urlQr').textContent = 'Error al cargar los datos del restaurante';
+  }
+}
+
+function generarQRCode(text) {
+  // Usar una librería de QR o un servicio online
+  // Por ahora, usamos un servicio online simple
+  const qrImage = document.getElementById('qrImage');
+  qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=${encodeURIComponent(text)}`;
+}
+
+function descargarQR() {
+  if (!urlQrActual) {
+    alert('No hay código QR disponible');
+    return;
+  }
+
+  const urlCompleta = `${window.location.origin}/api/Public/Menu/${urlQrActual}`;
+  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=500x500&data=${encodeURIComponent(urlCompleta)}`;
+  
+  const link = document.createElement('a');
+  link.href = qrUrl;
+  link.download = 'qr-menu.png';
+  link.click();
+}
+
+function compartirQR() {
+  if (!urlQrActual) {
+    alert('No hay código QR disponible');
+    return;
+  }
+
+  const urlCompleta = `${window.location.origin}/api/Public/Menu/${urlQrActual}`;
+  
+  if (navigator.share) {
+    navigator.share({
+      title: 'Menú Digital',
+      text: 'Escanea este código QR para ver nuestro menú',
+      url: urlCompleta
+    }).catch(err => console.log('Error al compartir:', err));
+  } else {
+    // Fallback: copiar al portapapeles
+    navigator.clipboard.writeText(urlCompleta).then(() => {
+      alert('URL copiada al portapapeles: ' + urlCompleta);
+    }).catch(() => {
+      // Fallback manual
+      const textarea = document.createElement('textarea');
+      textarea.value = urlCompleta;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+      alert('URL copiada al portapapeles: ' + urlCompleta);
+    });
+  }
+}
+
+// Cargar datos al iniciar
+cargarRestaurante();
+</script>
+
+ 
+
+  
+  
+</body>
+</html>

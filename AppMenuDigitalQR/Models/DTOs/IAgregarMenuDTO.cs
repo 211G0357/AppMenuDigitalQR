@@ -1,0 +1,13 @@
+﻿namespace AppMenuDigitalQR.Models.DTOs
+{
+    public interface IAgregarMenuDTO
+    {
+        public string NombreMenu { get; set; }
+        public int IdRestaurante { get; set; }
+        public string? Categoria1 { get; set; }
+        public string? Categoria2 { get; set; }
+        public string? Categoria3 { get; set; }
+        public string? Categoria4 { get; set; }
+        public string? Categoria5 { get; set; }
+    }
+}
